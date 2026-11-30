@@ -155,27 +155,38 @@ const downloadButton = document.querySelector("#downloadButton");
 const clearButton = document.querySelector("#clearButton");
 const status = document.querySelector("#status");
 
+let uploadedHex = "";
+
 function getCleanHex() {
-  return hexInput.value.replace(/\s/g, "");
+  const source = uploadedHex || hexInput.value;
+  return source.replace(/\s/g, "");
 }
 
 function updateButton() {
   downloadButton.disabled = getCleanHex().length === 0;
 }
 
-hexInput.addEventListener("input", updateButton);
+hexInput.addEventListener("input", () => {
+  uploadedHex = "";
+  updateButton();
+});
 
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files[0];
   if (!file) return;
 
   try {
-    hexInput.value = await file.text();
+    uploadedHex = await file.text();
+    hexInput.value = "";
+
     const baseName = file.name.replace(/\.txt$/i, "");
     filenameInput.value = `${baseName || "output"}.bin`;
+
     updateButton();
     status.textContent = `Loaded: ${file.name}`;
   } catch {
+    uploadedHex = "";
+    updateButton();
     status.textContent = "Could not read that text file.";
   }
 });
@@ -226,6 +237,7 @@ downloadButton.addEventListener("click", () => {
 
 clearButton.addEventListener("click", () => {
   hexInput.value = "";
+  uploadedHex = "";
   fileInput.value = "";
   filenameInput.value = "output.bin";
   updateButton();
