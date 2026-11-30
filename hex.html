@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex to File</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #10131c;
+  color: #f4f6fb;
+}
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at top, #242a45, #10131c 60%);
+}
+.card {
+  width: min(100%, 460px);
+  padding: 32px;
+  border: 1px solid #343a52;
+  border-radius: 20px;
+  background: #191d2a;
+  box-shadow: 0 24px 70px #0006;
+}
+.icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #7667f5;
+  font-size: 24px;
+}
+h1 { margin: 0 0 8px; font-size: 25px; }
+.description { margin: 0 0 24px; color: #aab1c5; line-height: 1.5; }
+.file-picker {
+  display: block;
+  padding: 16px;
+  border: 1px dashed #555d78;
+  border-radius: 12px;
+  background: #141824;
+}
+input[type="file"] {
+  width: 100%;
+  color: #c6cbe0;
+  font: inherit;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #30364a;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+textarea, input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #343a52;
+  border-radius: 10px;
+  background: #141824;
+  color: #f4f6fb;
+  font: inherit;
+}
+textarea {
+  min-height: 150px;
+  margin-top: 16px;
+  resize: vertical;
+  font-family: ui-monospace, monospace;
+}
+.filename-label {
+  display: block;
+  margin-top: 16px;
+  color: #b8bfd3;
+  font-size: 14px;
+}
+.filename-label input { margin-top: 7px; }
+.buttons { display: flex; gap: 10px; margin-top: 16px; }
+button {
+  flex: 1;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+#downloadButton { background: #7667f5; }
+#clearButton { background: #30364a; }
+#status {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: #b8bfd3;
+  font-size: 14px;
+}
+.note {
+  margin: 18px 0 0;
+  color: #858da5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="icon" aria-hidden="true">▧</div>
+  <h1>Hex to File</h1>
+  <p class="description">
+    Paste hexadecimal text or upload a .txt file containing hex, then download the decoded file.
+  </p>
+
+  <label class="file-picker">
+    <input id="fileInput" type="file" accept=".txt,text/plain" aria-label="Upload a text file containing hex">
+  </label>
+
+  <textarea
+    id="hexInput"
+    spellcheck="false"
+    placeholder="Paste hex here, for example: 4D 5A 90 00"
+    aria-label="Hexadecimal input"
+  ></textarea>
+
+  <label class="filename-label" for="filenameInput">
+    Download filename
+    <input id="filenameInput" type="text" value="output.bin">
+  </label>
+
+  <div class="buttons">
+    <button id="downloadButton" type="button" disabled>Convert and download</button>
+    <button id="clearButton" type="button">Clear</button>
+  </div>
+
+  <p id="status" role="status" aria-live="polite">Paste hex or choose a .txt file to begin.</p>
+  <p class="note">
+    Whitespace is ignored. The input must contain an even number of hexadecimal digits.
+  </p>
+</main>
+
+<script>
+const fileInput = document.querySelector("#fileInput");
+const hexInput = document.querySelector("#hexInput");
+const filenameInput = document.querySelector("#filenameInput");
+const downloadButton = document.querySelector("#downloadButton");
+const clearButton = document.querySelector("#clearButton");
+const status = document.querySelector("#status");
+
+function getCleanHex() {
+  return hexInput.value.replace(/\s/g, "");
+}
+
+function updateButton() {
+  downloadButton.disabled = getCleanHex().length === 0;
+}
+
+hexInput.addEventListener("input", updateButton);
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  try {
+    hexInput.value = await file.text();
+    const baseName = file.name.replace(/\.txt$/i, "");
+    filenameInput.value = `${baseName || "output"}.bin`;
+    updateButton();
+    status.textContent = `Loaded: ${file.name}`;
+  } catch {
+    status.textContent = "Could not read that text file.";
+  }
+});
+
+downloadButton.addEventListener("click", () => {
+  const hex = getCleanHex();
+
+  if (!hex) {
+    status.textContent = "Enter or upload some hexadecimal text first.";
+    return;
+  }
+
+  if (!/^[0-9a-f]+$/i.test(hex)) {
+    status.textContent = "Input contains characters that are not hexadecimal digits.";
+    return;
+  }
+
+  if (hex.length % 2 !== 0) {
+    status.textContent = "Hex input must have an even number of digits.";
+    return;
+  }
+
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = Number.parseInt(hex.slice(i, i + 2), 16);
+  }
+
+  let filename = filenameInput.value.trim() || "output.bin";
+  if (!/\.[a-z0-9]+$/i.test(filename)) filename += ".bin";
+
+  try {
+    const blob = new Blob([bytes], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = `Converted ${bytes.length.toLocaleString()} bytes and downloaded ${filename}.`;
+  } catch {
+    status.textContent = "Could not create the download.";
+  }
+});
+
+clearButton.addEventListener("click", () => {
+  hexInput.value = "";
+  fileInput.value = "";
+  filenameInput.value = "output.bin";
+  updateButton();
+  status.textContent = "Paste hex or choose a .txt file to begin.";
+});
+
+updateButton();
+</script>
+</body>
+</html>
