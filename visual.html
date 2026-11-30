@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Frequency Visualizer</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #090b16;
+    color: #f5f6ff;
+    font: 16px system-ui, sans-serif;
+  }
+  main { width: min(900px, 94vw); }
+  h1 { text-align: center; font-size: clamp(1.5rem, 4vw, 2.4rem); }
+  .panel {
+    padding: 18px;
+    border: 1px solid #30364f;
+    border-radius: 18px;
+    background: #111528;
+    box-shadow: 0 16px 60px #0008;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 340px;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at center bottom, #22274a, #0b0e1d 70%);
+  }
+  input, audio { width: 100%; margin-top: 14px; }
+  audio { height: 42px; }
+  .hint { color: #aeb6d2; text-align: center; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎵 Sound Spectrum</h1>
+  <section class="panel">
+    <canvas id="visualizer"></canvas>
+    <input id="file" type="file" accept="audio/*">
+    <audio id="audio" controls></audio>
+  </section>
+  <p class="hint">Pick a song, press play, and watch the frequencies dance.</p>
+</main>
+
+<script>
+const canvas = document.querySelector("#visualizer");
+const ctx = canvas.getContext("2d");
+const audio = document.querySelector("#audio");
+const fileInput = document.querySelector("#file");
+
+let audioContext, analyser, source, data;
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  audio.src = URL.createObjectURL(file);
+});
+
+audio.addEventListener("play", async () => {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.82;
+    data = new Uint8Array(analyser.frequencyBinCount);
+
+    source = audioContext.createMediaElementSource(audio);
+    source.connect(analyser);
+    analyser.connect(audioContext.destination);
+  }
+  await audioContext.resume();
+  draw();
+});
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function draw() {
+  if (audio.paused || audio.ended) return;
+  requestAnimationFrame(draw);
+
+  analyser.getByteFrequencyData(data);
+
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  // Log-spaced sampling gives more room to bass and mid frequencies.
+  const bars = 90;
+  const gap = 3;
+  const barWidth = (w - gap * (bars - 1)) / bars;
+  const maxIndex = data.length - 1;
+
+  for (let i = 0; i < bars; i++) {
+    const start = Math.floor(Math.pow(i / bars, 2.1) * maxIndex);
+    const end = Math.max(start + 1, Math.floor(Math.pow((i + 1) / bars, 2.1) * maxIndex));
+
+    let value = 0;
+    for (let j = start; j < end; j++) value = Math.max(value, data[j]);
+
+    const barHeight = Math.max(3, (value / 255) * h * 0.88);
+    const x = i * (barWidth + gap);
+    const y = h - barHeight;
+
+    const hue = 185 + (i / bars) * 155;
+    const gradient = ctx.createLinearGradient(0, y, 0, h);
+    gradient.addColorStop(0, `hsl(${hue}, 100%, 72%)`);
+    gradient.addColorStop(1, `hsl(${hue + 35}, 95%, 48%)`);
+
+    ctx.fillStyle = gradient;
+    ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barWidth, barHeight, 5);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+}
+</script>
+</body>
+</html>
