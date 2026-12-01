@@ -55,6 +55,14 @@
       border-radius: 4px;
       resize: vertical;
     }
+    input[type="text"] {
+      background: #1e1e1e;
+      border: 1px solid #444;
+      color: #e0e0e0;
+      border-radius: 4px;
+      padding: 0.55rem;
+      min-width: 180px;
+    }
     button {
       background: #d32f2f;
       color: white;
@@ -86,20 +94,19 @@
     </label>
   </div>
 
+  <div class="controls">
+    <label for="exportName">Export filename:</label>
+    <input type="text" id="exportName" value="disk" maxlength="120">
+  </div>
+
   <section id="diskMode">
     <div class="dropzone" id="dropzone">
       <strong>Click to choose a disk image</strong> or drag and drop it here
       <input type="file" id="fileInput" accept=".ssd,.dsd,*" hidden>
     </div>
 
-    <div class="controls">
-      <label>
-        <input type="checkbox" id="trimEmpty" checked>
-        Trim trailing unused space (based on DFS catalogue)
-      </label>
-    </div>
-
     <div class="info" id="diskInfo"></div>
+
     <div class="actions">
       <button id="copyHex">Copy Hex</button>
       <button class="secondary" id="downloadHex">Download .TXT</button>
@@ -107,7 +114,7 @@
   </section>
 
   <section id="hexMode" hidden>
-    <p>Paste continuous hex, or hex separated by spaces or newlines. Optional <code>0x</code> prefixes are accepted.</p>
+    <p>Paste hex data. Spaces, line breaks, and optional <code>0x</code> prefixes are accepted.</p>
     <textarea id="hexInput" spellcheck="false" placeholder="Paste hex here..."></textarea>
     <div class="actions">
       <button id="downloadDisk">Download .SSD</button>
@@ -119,8 +126,6 @@
 
   <script>
     let currentBytes = null;
-    let currentFileName = "disk";
-
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const output = document.getElementById("hexOutput");
@@ -159,21 +164,23 @@
       if (file) handleFile(file);
     });
 
-    document.getElementById("trimEmpty").addEventListener("change", renderHex);
-
     function handleFile(file) {
-      currentFileName = file.name.replace(/\.[^/.]+$/, "") || "disk";
-
       const reader = new FileReader();
+
       reader.onload = event => {
         currentBytes = new Uint8Array(event.target.result);
+        document.getElementById("exportName").value =
+          file.name.replace(/\.[^/.]+$/, "") || "disk";
+
         parseDiskInfo(currentBytes, file.name);
         renderHex();
         status.textContent = `Loaded ${file.name}.`;
       };
+
       reader.onerror = () => {
         status.textContent = "Could not read that file.";
       };
+
       reader.readAsArrayBuffer(file);
     }
 
@@ -191,8 +198,11 @@
         ...bytes.slice(0, 8),
         ...bytes.slice(256, 260)
       ];
+
       const title = titleBytes
-        .map(byte => byte >= 32 && byte <= 126 ? String.fromCharCode(byte) : "")
+        .map(byte => byte >= 32 && byte <= 126
+          ? String.fromCharCode(byte)
+          : "")
         .join("")
         .trim();
 
@@ -203,52 +213,20 @@
         `File: ${name} | Disk title: "${title}" | Files: ${fileCount} | Declared sectors: ${sectors} | Image size: ${bytes.length} bytes`;
     }
 
-    function getUsedByteLength(bytes) {
-      if (bytes.length < 512) return bytes.length;
-
-      let maxEndByte = 512;
-      const fileCount = Math.min(31, Math.floor(bytes[261] / 8));
-
-      for (let i = 0; i < fileCount; i++) {
-        // File metadata entries are in catalogue sector 1, starting at byte 264.
-        const entry = 264 + i * 8;
-        if (entry + 7 >= bytes.length) break;
-
-        const lengthLow = bytes[entry + 4];
-        const lengthHigh = bytes[entry + 5];
-        const extra = bytes[entry + 6];
-        const sectorLow = bytes[entry + 7];
-
-        const fileLength =
-          lengthLow |
-          (lengthHigh << 8) |
-          (((extra >> 4) & 0x03) << 16);
-
-        const startSector = sectorLow | ((extra & 0x03) << 8);
-        maxEndByte = Math.max(maxEndByte, startSector * 256 + fileLength);
-      }
-
-      const paddedLength = Math.ceil(maxEndByte / 256) * 256;
-      return Math.min(bytes.length, paddedLength);
-    }
-
     function renderHex() {
       if (!currentBytes) return;
 
-      const length = document.getElementById("trimEmpty").checked
-        ? getUsedByteLength(currentBytes)
-        : currentBytes.length;
-
-      // Chunking avoids creating one very large intermediate array.
       const parts = [];
       const chunkSize = 32 * 1024;
 
-      for (let start = 0; start < length; start += chunkSize) {
-        const end = Math.min(start + chunkSize, length);
+      for (let start = 0; start < currentBytes.length; start += chunkSize) {
+        const end = Math.min(start + chunkSize, currentBytes.length);
         let part = "";
+
         for (let i = start; i < end; i++) {
           part += currentBytes[i].toString(16).padStart(2, "0");
         }
+
         parts.push(part.toUpperCase());
       }
 
@@ -257,21 +235,27 @@
 
     document.getElementById("copyHex").addEventListener("click", async () => {
       if (!output.value) return;
+
       try {
         await navigator.clipboard.writeText(output.value);
         status.textContent = "Hex copied to clipboard.";
       } catch {
         output.focus();
         output.select();
-        status.textContent = "Clipboard access was unavailable; select and copy the hex manually.";
+        status.textContent =
+          "Clipboard access is unavailable; select and copy the hex manually.";
       }
     });
 
     document.getElementById("downloadHex").addEventListener("click", () => {
-      if (!output.value) return;
+      if (!output.value) {
+        status.textContent = "Load a disk image first.";
+        return;
+      }
+
       downloadFile(
         new Blob([output.value], { type: "text/plain" }),
-        `${currentFileName}_hex.txt`
+        getExportFilename(".txt")
       );
     });
 
@@ -287,7 +271,8 @@
       }
 
       if (!/^[0-9a-f]+$/i.test(cleaned)) {
-        status.textContent = "Invalid character found. Use hexadecimal digits (0–9, A–F).";
+        status.textContent =
+          "Invalid character found. Use hexadecimal digits (0–9, A–F).";
         return;
       }
 
@@ -297,16 +282,28 @@
       }
 
       const bytes = new Uint8Array(cleaned.length / 2);
+
       for (let i = 0; i < bytes.length; i++) {
         bytes[i] = parseInt(cleaned.slice(i * 2, i * 2 + 2), 16);
       }
 
       downloadFile(
         new Blob([bytes], { type: "application/octet-stream" }),
-        `${currentFileName}_converted.ssd`
+        getExportFilename(".ssd")
       );
+
       status.textContent = `Created a disk image of ${bytes.length} bytes.`;
     });
+
+    function getExportFilename(extension) {
+      let name = document.getElementById("exportName").value.trim();
+
+      // Remove characters not suitable for a basic filename.
+      name = name.replace(/[<>:"/\\|?*\u0000-\u001F]/g, "_");
+      name = name.replace(/\.(ssd|dsd|txt)$/i, "").trim();
+
+      return `${name || "disk"}${extension}`;
+    }
 
     function downloadFile(blob, filename) {
       const url = URL.createObjectURL(blob);
