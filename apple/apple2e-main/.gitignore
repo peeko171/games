@@ -1,0 +1,23 @@
+# Klaus Dormann Test Binaries
+# Download these manually - see kd_test/README.md
+kd_test/*.bin
+kd_test/*.lst
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+tmp/
+temp/
