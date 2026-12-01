@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>SSD Disk Image to Hex Converter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DFS Disk Image / Hex Converter</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -12,8 +13,15 @@
       margin: 2rem auto;
       padding: 0 1rem;
     }
-    h1 { color: #ff4d4d; font-size: 1.5rem; margin-bottom: 0.5rem; }
-    p { color: #aaa; font-size: 0.9rem; margin-top: 0; }
+    h1 { color: #ff6b6b; font-size: 1.5rem; }
+    p { color: #aaa; font-size: 0.9rem; }
+    .controls, .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
     .dropzone {
       border: 2px dashed #444;
       background: #1a1a1a;
@@ -21,42 +29,19 @@
       padding: 2rem;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
       margin: 1rem 0;
     }
     .dropzone:hover, .dropzone.dragover {
-      border-color: #ff4d4d;
+      border-color: #ff6b6b;
       background: #221a1a;
     }
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-    label { font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; }
-    button {
-      background: #d32f2f;
-      color: white;
-      border: none;
-      padding: 0.6rem 1.2rem;
-      font-weight: bold;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button:hover { background: #b71c1c; }
-    button.secondary { background: #333; }
-    button.secondary:hover { background: #444; }
     .info {
-      background: #1e1e1e;
-      border-left: 3px solid #00ff66;
-      padding: 0.6rem 1rem;
-      font-family: 'Courier New', monospace;
-      font-size: 0.85rem;
-      margin-bottom: 1rem;
       display: none;
+      background: #1e1e1e;
+      border-left: 3px solid #00cc66;
+      padding: 0.6rem 1rem;
+      font: 0.85rem/1.5 "Courier New", monospace;
+      overflow-wrap: anywhere;
     }
     textarea {
       width: 100%;
@@ -64,40 +49,73 @@
       box-sizing: border-box;
       background: #1e1e1e;
       border: 1px solid #333;
-      color: #66b3ff;
-      font-family: 'Courier New', monospace;
-      font-size: 0.9rem;
+      color: #8fc7ff;
+      font: 0.9rem "Courier New", monospace;
       padding: 0.75rem;
       border-radius: 4px;
-      word-break: break-all;
       resize: vertical;
     }
+    button {
+      background: #d32f2f;
+      color: white;
+      border: 0;
+      padding: 0.6rem 1rem;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background: #b71c1c; }
+    button.secondary { background: #333; }
+    button.secondary:hover { background: #444; }
+    [hidden] { display: none !important; }
+    label { cursor: pointer; }
   </style>
 </head>
 <body>
-
-  <h1>.SSD Disk Image to Hex Converter</h1>
-  <p>Select or drop any Acorn DFS (.ssd) file to convert it into raw continuous hex.</p>
-
-  <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
-    <strong>Click to choose an .ssd file</strong> or drag &amp; drop it here
-    <input type="file" id="fileInput" accept=".ssd,.dsd,*" style="display:none">
-  </div>
-
-  <div class="info" id="diskInfo"></div>
+  <h1>DFS Disk Image / Hex Converter</h1>
+  <p>Convert an Acorn DFS disk image to hex, or convert hex back to a binary disk image.</p>
 
   <div class="controls">
     <label>
-      <input type="checkbox" id="trimEmpty" checked onchange="renderHex()">
-      Trim empty trailing sectors (only output catalogue + used file data)
+      <input type="radio" name="mode" value="toHex" checked>
+      Disk image → Hex
     </label>
-    <div>
-      <button onclick="copyHex()">Copy Hex</button>
-      <button class="secondary" onclick="downloadTxt()">Download .TXT</button>
-    </div>
+    <label>
+      <input type="radio" name="mode" value="toDisk">
+      Hex → Disk image
+    </label>
   </div>
 
+  <section id="diskMode">
+    <div class="dropzone" id="dropzone">
+      <strong>Click to choose a disk image</strong> or drag and drop it here
+      <input type="file" id="fileInput" accept=".ssd,.dsd,*" hidden>
+    </div>
+
+    <div class="controls">
+      <label>
+        <input type="checkbox" id="trimEmpty" checked>
+        Trim trailing unused space (based on DFS catalogue)
+      </label>
+    </div>
+
+    <div class="info" id="diskInfo"></div>
+    <div class="actions">
+      <button id="copyHex">Copy Hex</button>
+      <button class="secondary" id="downloadHex">Download .TXT</button>
+    </div>
+  </section>
+
+  <section id="hexMode" hidden>
+    <p>Paste continuous hex, or hex separated by spaces or newlines. Optional <code>0x</code> prefixes are accepted.</p>
+    <textarea id="hexInput" spellcheck="false" placeholder="Paste hex here..."></textarea>
+    <div class="actions">
+      <button id="downloadDisk">Download .SSD</button>
+    </div>
+  </section>
+
   <textarea id="hexOutput" readonly placeholder="Hex output will appear here..."></textarea>
+  <p id="status" role="status"></p>
 
   <script>
     let currentBytes = null;
@@ -105,9 +123,28 @@
 
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
+    const output = document.getElementById("hexOutput");
+    const status = document.getElementById("status");
 
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
+    document.querySelectorAll('input[name="mode"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const toHex = radio.value === "toHex" && radio.checked;
+        document.getElementById("diskMode").hidden = !toHex;
+        document.getElementById("hexMode").hidden = toHex;
+        output.hidden = !toHex;
+        status.textContent = "";
+      });
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (file) handleFile(file);
+    });
+
+    dropzone.addEventListener("dragover", event => {
+      event.preventDefault();
       dropzone.classList.add("dragover");
     });
 
@@ -115,110 +152,170 @@
       dropzone.classList.remove("dragover");
     });
 
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
+    dropzone.addEventListener("drop", event => {
+      event.preventDefault();
       dropzone.classList.remove("dragover");
-      if (e.dataTransfer.files.length) {
-        handleFile(e.dataTransfer.files);
-      }
+      const file = event.dataTransfer.files[0];
+      if (file) handleFile(file);
     });
 
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files.length) {
-        handleFile(e.target.files);
-      }
-    });
+    document.getElementById("trimEmpty").addEventListener("change", renderHex);
 
     function handleFile(file) {
-      currentFileName = file.name.replace(/\.[^/.]+$/, "");
+      currentFileName = file.name.replace(/\.[^/.]+$/, "") || "disk";
+
       const reader = new FileReader();
-      reader.onload = function(e) {
-        currentBytes = new Uint8Array(e.target.result);
+      reader.onload = event => {
+        currentBytes = new Uint8Array(event.target.result);
         parseDiskInfo(currentBytes, file.name);
         renderHex();
+        status.textContent = `Loaded ${file.name}.`;
+      };
+      reader.onerror = () => {
+        status.textContent = "Could not read that file.";
       };
       reader.readAsArrayBuffer(file);
     }
 
     function parseDiskInfo(bytes, name) {
-      const infoBox = document.getElementById("diskInfo");
+      const box = document.getElementById("diskInfo");
+      box.style.display = "block";
+
       if (bytes.length < 512) {
-        infoBox.style.display = "block";
-        infoBox.textContent = `Loaded ${name} (${bytes.length} bytes) — Warning: Smaller than a standard 2-sector DFS catalogue.`;
+        box.textContent =
+          `File: ${name} | ${bytes.length} bytes | Warning: smaller than a two-sector DFS catalogue.`;
         return;
       }
 
-      // Extract 12-char DFS title (bytes 0..7 of Sector 0 + bytes 0..3 of Sector 1)
-      let title = "";
-      for (let i = 0; i < 8; i++) if (bytes[i] >= 32) title += String.fromCharCode(bytes[i]);
-      for (let i = 256; i < 260; i++) if (bytes[i] >= 32) title += String.fromCharCode(bytes[i]);
+      const titleBytes = [
+        ...bytes.slice(0, 8),
+        ...bytes.slice(256, 260)
+      ];
+      const title = titleBytes
+        .map(byte => byte >= 32 && byte <= 126 ? String.fromCharCode(byte) : "")
+        .join("")
+        .trim();
 
-      const numFiles = bytes[256 + 5] / 8;
-      const totalSectors = ((bytes[256 + 6] & 0x03) << 8) | bytes[256 + 7];
+      const fileCount = Math.floor(bytes[261] / 8);
+      const sectors = ((bytes[262] & 0x03) << 8) | bytes[263];
 
-      infoBox.style.display = "block";
-      infoBox.textContent = `File: ${name} | Disk Title: "${title.trim()}" | Files on Disk: ${numFiles} | Declared Sectors: ${totalSectors} (${bytes.length} bytes)`;
+      box.textContent =
+        `File: ${name} | Disk title: "${title}" | Files: ${fileCount} | Declared sectors: ${sectors} | Image size: ${bytes.length} bytes`;
     }
 
     function getUsedByteLength(bytes) {
       if (bytes.length < 512) return bytes.length;
 
-      // Always include at least Sector 0 & Sector 1 (512 bytes)
       let maxEndByte = 512;
-      const numFiles = Math.min(31, Math.floor(bytes[256 + 5] / 8));
+      const fileCount = Math.min(31, Math.floor(bytes[261] / 8));
 
-      // Scan DFS catalogue entries in Sector 1 (offsets 8, 16, 24...)
-      for (let f = 0; f < numFiles; f++) {
-        const entry = 256 + 8 + (f * 8);
-        const lenLo = bytes[entry + 4];
-        const lenHi = bytes[entry + 5];
+      for (let i = 0; i < fileCount; i++) {
+        // File metadata entries are in catalogue sector 1, starting at byte 264.
+        const entry = 264 + i * 8;
+        if (entry + 7 >= bytes.length) break;
+
+        const lengthLow = bytes[entry + 4];
+        const lengthHigh = bytes[entry + 5];
         const extra = bytes[entry + 6];
-        const secLo = bytes[entry + 7];
+        const sectorLow = bytes[entry + 7];
 
-        const fileLen = lenLo | (lenHi << 8) | (((extra >> 4) & 0x03) << 16);
-        const startSec = secLo | ((extra & 0x03) << 8);
+        const fileLength =
+          lengthLow |
+          (lengthHigh << 8) |
+          (((extra >> 4) & 0x03) << 16);
 
-        const endByte = (startSec * 256) + fileLen;
-        if (endByte > maxEndByte) {
-          maxEndByte = endByte;
-        }
+        const startSector = sectorLow | ((extra & 0x03) << 8);
+        maxEndByte = Math.max(maxEndByte, startSector * 256 + fileLength);
       }
 
-      // Round up to the nearest 256-byte sector boundary
-      const paddedLen = Math.ceil(maxEndByte / 256) * 256;
-      return Math.min(bytes.length, paddedLen);
+      const paddedLength = Math.ceil(maxEndByte / 256) * 256;
+      return Math.min(bytes.length, paddedLength);
     }
 
     function renderHex() {
       if (!currentBytes) return;
 
-      const trim = document.getElementById("trimEmpty").checked;
-      const limit = trim ? getUsedByteLength(currentBytes) : currentBytes.length;
+      const length = document.getElementById("trimEmpty").checked
+        ? getUsedByteLength(currentBytes)
+        : currentBytes.length;
 
-      const hexChunks = new Array(limit);
-      for (let i = 0; i < limit; i++) {
-        hexChunks[i] = currentBytes[i].toString(16).toUpperCase().padStart(2, "0");
+      // Chunking avoids creating one very large intermediate array.
+      const parts = [];
+      const chunkSize = 32 * 1024;
+
+      for (let start = 0; start < length; start += chunkSize) {
+        const end = Math.min(start + chunkSize, length);
+        let part = "";
+        for (let i = start; i < end; i++) {
+          part += currentBytes[i].toString(16).padStart(2, "0");
+        }
+        parts.push(part.toUpperCase());
       }
 
-      document.getElementById("hexOutput").value = hexChunks.join("");
+      output.value = parts.join("");
     }
 
-    function copyHex() {
-      const out = document.getElementById("hexOutput");
-      if (!out.value) return;
-      out.select();
-      navigator.clipboard.writeText(out.value);
-    }
+    document.getElementById("copyHex").addEventListener("click", async () => {
+      if (!output.value) return;
+      try {
+        await navigator.clipboard.writeText(output.value);
+        status.textContent = "Hex copied to clipboard.";
+      } catch {
+        output.focus();
+        output.select();
+        status.textContent = "Clipboard access was unavailable; select and copy the hex manually.";
+      }
+    });
 
-    function downloadTxt() {
-      const out = document.getElementById("hexOutput").value;
-      if (!out) return;
-      const blob = new Blob([out], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${currentFileName}_hex.txt`;
-      a.click();
+    document.getElementById("downloadHex").addEventListener("click", () => {
+      if (!output.value) return;
+      downloadFile(
+        new Blob([output.value], { type: "text/plain" }),
+        `${currentFileName}_hex.txt`
+      );
+    });
+
+    document.getElementById("downloadDisk").addEventListener("click", () => {
+      const text = document.getElementById("hexInput").value;
+      const cleaned = text
+        .replace(/0x/gi, "")
+        .replace(/[\s,;:_-]/g, "");
+
+      if (!cleaned) {
+        status.textContent = "Paste hex data first.";
+        return;
+      }
+
+      if (!/^[0-9a-f]+$/i.test(cleaned)) {
+        status.textContent = "Invalid character found. Use hexadecimal digits (0–9, A–F).";
+        return;
+      }
+
+      if (cleaned.length % 2 !== 0) {
+        status.textContent = "Hex data must contain an even number of digits.";
+        return;
+      }
+
+      const bytes = new Uint8Array(cleaned.length / 2);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = parseInt(cleaned.slice(i * 2, i * 2 + 2), 16);
+      }
+
+      downloadFile(
+        new Blob([bytes], { type: "application/octet-stream" }),
+        `${currentFileName}_converted.ssd`
+      );
+      status.textContent = `Created a disk image of ${bytes.length} bytes.`;
+    });
+
+    function downloadFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   </script>
 </body>
-  </html>
+</html>
