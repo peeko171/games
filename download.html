@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload & Download Your File</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; line-height: 1.5; }
+    .box { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-bottom: 24px; }
+    input, select, button { display: block; width: 100%; margin-bottom: 12px; padding: 10px; box-sizing: border-box; }
+    button { background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #0052a3; }
+    .code-box { background: #f4f4f4; padding: 10px; border-radius: 4px; font-family: monospace; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+  <!-- SECTION 1: UPLOAD -->
+  <div class="box">
+    <h2>1. Upload Your File</h2>
+    <input type="file" id="fileInput" />
+    <button onclick="uploadFile()">Upload & Get File Code</button>
+    <p id="uploadStatus"></p>
+    <div id="codeOutput"></div>
+  </div>
+
+  <!-- SECTION 2: DOWNLOAD -->
+  <div class="box">
+    <h2>2. Download Your File</h2>
+    <label for="fileType">File Category:</label>
+    <select id="fileType">
+      <option value="image">Image (JPG, PNG, GIF, PDF)</option>
+      <option value="video">Video / Audio (MP4, MP3)</option>
+      <option value="raw">Other File (ZIP, TXT, DOCX)</option>
+    </select>
+
+    <label for="fileIdInput">Enter Your Exact File Code / Name:</label>
+    <input type="text" id="fileIdInput" placeholder="e.g., folder/abc123xyz.png" />
+
+    <button onclick="downloadMyFile()">Download My File</button>
+    <p id="downloadStatus"></p>
+  </div>
+
+  <script>
+    const CLOUD_NAME = 'peeko171';
+    const UPLOAD_PRESET = 'peeko171';
+
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const status = document.getElementById('uploadStatus');
+      const codeOutput = document.getElementById('codeOutput');
+
+      if (!fileInput.files.length) {
+        status.textContent = 'Please select a file first.';
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('upload_preset', UPLOAD_PRESET);
+
+      status.textContent = 'Uploading...';
+      codeOutput.innerHTML = '';
+
+      try {
+        const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/auto/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          // Construct the exact identifier (public_id + format if available)
+          const fileIdentifier = data.format ? `${data.public_id}.${data.format}` : data.public_id;
+          status.textContent = 'Upload complete! Save this code to download your file later:';
+          codeOutput.innerHTML = `
+            <div class="code-box">
+              <strong>Category:</strong> ${data.resource_type}<br>
+              <strong>File Code:</strong> ${fileIdentifier}
+            </div>`;
+        } else {
+          status.textContent = `Error: ${data.error.message}`;
+        }
+      } catch (err) {
+        status.textContent = `Upload failed: ${err.message}`;
+      }
+    }
+
+    async function downloadMyFile() {
+      const fileType = document.getElementById('fileType').value;
+      const rawInput = document.getElementById('fileIdInput').value.trim();
+      const status = document.getElementById('downloadStatus');
+
+      // Sanitize input to prevent path traversal (e.g., blocking '../')
+      const cleanPath = rawInput.replace(/^\/+|(\.\.)/g, '');
+
+      if (!cleanPath) {
+        status.textContent = 'Please enter your exact file code.';
+        return;
+      }
+
+      // Build Cloudinary URL locked to YOUR Cloud Name with fl_attachment to force download
+      const downloadUrl = `https://cloudinary.com{CLOUD_NAME}/${fileType}/upload/fl_attachment/${cleanPath}`;
+
+      status.textContent = 'Checking for your file...';
+
+      try {
+        const response = await fetch(downloadUrl);
+        if (!response.ok) {
+          status.textContent = 'File not found. Check your File Code and Category.';
+          return;
+        }
+
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const fileName = cleanPath.split('/').pop();
+
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+
+        status.textContent = 'Download started!';
+      } catch (err) {
+        status.textContent = 'Download failed: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
