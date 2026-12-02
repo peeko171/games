@@ -62,7 +62,7 @@
       codeOutput.innerHTML = '';
 
       try {
-        const res = await fetch(`https://cloudinary.com${CLOUD_NAME}/auto/upload`, {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/{CLOUD_NAME}/auto/upload`, {
           method: 'POST',
           body: formData
         });
@@ -99,7 +99,7 @@
       }
 
       // Build Cloudinary URL locked to YOUR Cloud Name with fl_attachment to force download
-      const downloadUrl = `https://cloudinary.com${CLOUD_NAME}/${fileType}/upload/fl_attachment/${cleanPath}`;
+      const downloadUrl = `https://api.cloudinary.com/v1_1/{CLOUD_NAME}/${fileType}/upload/fl_attachment/${cleanPath}`;
 
       status.textContent = 'Checking for your file...';
 
