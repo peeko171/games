@@ -70,8 +70,25 @@
 
   <div class="box">
     <h2>3. Open File from Cloudinary into Apple //e emulator</h2>
-    <label for="openFileInput">File Name:</label>
+    
+    <label for="openFileType">File Category:</label>
+    <select id="openFileType">
+      <option value="raw" selected>Other File (Disk Image: .dsk, .woz, .po, .2mg, .hdv)</option>
+      <option value="image">Image</option>
+      <option value="video">Video / Audio</option>
+    </select>
+
+    <label for="driveSelect">Target Drive:</label>
+    <select id="driveSelect">
+      <option value="disk">Floppy Drive 1 (Slot 6, Drive 1)</option>
+      <option value="disk2">Floppy Drive 2 (Slot 6, Drive 2)</option>
+      <option value="harddrive">Hard Drive 1 (Slot 7, Drive 1)</option>
+      <option value="harddrive2">Hard Drive 2 (Slot 7, Drive 2)</option>
+    </select>
+
+    <label for="openFileInput">File Name / Code:</label>
     <input id="openFileInput" placeholder="e.g., mydisk.dsk">
+    
     <button id="openButton">Open File</button>
     <p id="openStatus"></p>
   </div>
@@ -165,14 +182,16 @@
     function openFilePage() {
       const name = document.getElementById("openFileInput").value.trim();
       const status = document.getElementById("openStatus");
-      if (!name || name.includes("..") || name.includes("://")) {
+      if (!name || name.includes("..") || name.startsWith("/") || name.includes("://")) {
         status.textContent = "Enter a valid file name.";
         return;
       }
-      const resourceType = document.getElementById("fileType").value;
+      const resourceType = document.getElementById("openFileType").value;
+      const driveParam = document.getElementById("driveSelect").value;
       const encodedId = name.split("/").map(encodeURIComponent).join("/");
-      window.location.href =
-        `apple/index.html#https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
+      const fileUrl = `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
+
+      window.location.href = `apple/index.html?${driveParam}=${encodeURIComponent(fileUrl)}`;
     }
   </script>
 </body>
