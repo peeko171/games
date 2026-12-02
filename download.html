@@ -49,8 +49,8 @@
   <div class="box">
     <h2>1. Upload Your File</h2>
     <input type="file" id="fileInput">
-    <button id="uploadButton" type="button">Upload & Get File Code</button>
-    <p id="uploadStatus" role="status"></p>
+    <button id="uploadButton">Upload & Get File Code</button>
+    <p id="uploadStatus"></p>
     <div id="codeOutput"></div>
   </div>
 
@@ -63,17 +63,17 @@
       <option value="raw">Other File</option>
     </select>
     <label for="fileIdInput">Exact File Code / Name:</label>
-    <input id="fileIdInput" type="text" placeholder="e.g., folder/abc123xyz">
-    <button id="downloadButton" type="button">Download My File</button>
-    <p id="downloadStatus" role="status"></p>
+    <input id="fileIdInput" placeholder="e.g., folder/abc123xyz">
+    <button id="downloadButton">Download My File</button>
+    <p id="downloadStatus"></p>
   </div>
 
   <div class="box">
     <h2>3. Open File from Cloudinary</h2>
     <label for="openFileInput">File Name:</label>
-    <input id="openFileInput" type="text" placeholder="e.g., mydisk.dsk">
-    <button id="openButton" type="button">Open File</button>
-    <p id="openStatus" role="status"></p>
+    <input id="openFileInput" placeholder="e.g., mydisk.dsk">
+    <button id="openButton">Open File</button>
+    <p id="openStatus"></p>
   </div>
 
   <script>
@@ -130,13 +130,11 @@
     async function downloadMyFile() {
       const resourceType = document.getElementById("fileType").value;
       const rawInput = document.getElementById("fileIdInput").value.trim();
-      // Keep the public ID as entered; reject URL-like or traversal input.
       if (!rawInput || rawInput.includes("..") || rawInput.startsWith("/") ||
           rawInput.includes("://")) {
         downloadStatus.textContent = "Enter a valid file code.";
         return;
       }
-      // Encode each path segment while preserving folder separators.
       const encodedId = rawInput.split("/").map(encodeURIComponent).join("/");
       const downloadUrl =
         `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/fl_attachment/${encodedId}`;
@@ -174,7 +172,7 @@
       const resourceType = document.getElementById("fileType").value;
       const encodedId = name.split("/").map(encodeURIComponent).join("/");
       window.location.href =
-        `apple/index.html#https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
+        `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
     }
   </script>
 </body>
