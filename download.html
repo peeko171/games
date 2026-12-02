@@ -7,7 +7,7 @@
   <style>
     body {
       font-family: sans-serif;
-      max-width: 520px;
+      max-width: 500px;
       margin: 40px auto;
       padding: 0 16px;
       line-height: 1.5;
@@ -18,26 +18,18 @@
       border-radius: 8px;
       margin-bottom: 24px;
     }
-    label {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 4px;
-      font-size: 0.9rem;
-    }
     input, select, button {
       display: block;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding: 10px;
       box-sizing: border-box;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 1rem;
     }
     button {
       background: #0066cc;
       color: white;
       border: none;
+      border-radius: 4px;
       cursor: pointer;
       font-weight: bold;
     }
@@ -49,9 +41,7 @@
       padding: 10px;
       border-radius: 4px;
       font-family: monospace;
-      font-size: 0.85rem;
       overflow-wrap: anywhere;
-      margin-bottom: 12px;
     }
   </style>
 </head>
@@ -66,44 +56,36 @@
 
   <div class="box">
     <h2>2. Download Your File</h2>
-    <label for="downloadFileType">File Category:</label>
-    <select id="downloadFileType">
-      <option value="raw">Other File (Disk Image / Save)</option>
+    <label for="fileType">File Category:</label>
+    <select id="fileType">
       <option value="image">Image</option>
       <option value="video">Video / Audio</option>
+      <option value="raw">Other File</option>
     </select>
-
     <label for="fileIdInput">Exact File Code / Name:</label>
     <input id="fileIdInput" placeholder="e.g., folder/abc123xyz">
-
     <button id="downloadButton">Download My File</button>
     <p id="downloadStatus"></p>
   </div>
 
   <div class="box">
-    <h2>3. Open File in Apple //e Emulator</h2>
-
+    <h2>3. Open File from Cloudinary into Apple //e emulator</h2>
     <label for="openFileType">File Category:</label>
     <select id="openFileType">
-      <option value="raw" selected>Other File (.dsk, .woz, .po, .2mg, .hdv, .zip)</option>
+      <option value="raw" selected>Other File (.dsk, .woz, .po, .2mg, .hdv)</option>
       <option value="image">Image</option>
       <option value="video">Video / Audio</option>
     </select>
-
     <label for="driveSelect">Target Drive:</label>
     <select id="driveSelect">
-      <option value="disk">Floppy Drive 1 (Slot 6, Drive 1)</option>
-      <option value="disk2" selected>Floppy Drive 2 (Slot 6, Drive 2)</option>
-      <option value="harddrive">Hard Drive 1 (Slot 7, Drive 1)</option>
-      <option value="harddrive2">Hard Drive 2 (Slot 7, Drive 2)</option>
+      <option value="disk">Floppy Drive 1 (?disk=)</option>
+      <option value="disk2" selected>Floppy Drive 2 (?disk2=)</option>
+      <option value="harddrive">Hard Drive 1 (?harddrive=)</option>
+      <option value="harddrive2">Hard Drive 2 (?harddrive2=)</option>
     </select>
-
-    <label for="openFileInput">File Name / Code:</label>
+    <label for="openFileInput">File Name:</label>
     <input id="openFileInput" placeholder="e.g., mydisk.dsk">
-
-    <div class="code-box" id="urlPreview">URL Preview: Enter a file name above...</div>
-
-    <button id="openButton">Open in Emulator</button>
+    <button id="openButton">Open File</button>
     <p id="openStatus"></p>
   </div>
 
@@ -117,37 +99,9 @@
     const downloadStatus = document.getElementById("downloadStatus");
     const openStatus = document.getElementById("openStatus");
 
-    const openFileType = document.getElementById("openFileType");
-    const driveSelect = document.getElementById("driveSelect");
-    const openFileInput = document.getElementById("openFileInput");
-    const urlPreview = document.getElementById("urlPreview");
-
     document.getElementById("uploadButton").addEventListener("click", uploadFile);
     document.getElementById("downloadButton").addEventListener("click", downloadMyFile);
     document.getElementById("openButton").addEventListener("click", openFilePage);
-
-    openFileType.addEventListener("change", updateUrlPreview);
-    driveSelect.addEventListener("change", updateUrlPreview);
-    openFileInput.addEventListener("input", updateUrlPreview);
-
-    function buildEmulatorUrl() {
-      const name = openFileInput.value.trim();
-      if (!name || name.includes("..") || name.startsWith("/") || name.includes("://")) {
-        return null;
-      }
-      const resourceType = openFileType.value;
-      const driveParam = driveSelect.value;
-      const encodedId = name.split("/").map(encodeURIComponent).join("/");
-      const cloudinaryUrl = `https://cloudinary.com{CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
-      return `apple/index.html?${driveParam}=${encodeURIComponent(cloudinaryUrl)}`;
-    }
-
-    function updateUrlPreview() {
-      const targetUrl = buildEmulatorUrl();
-      urlPreview.textContent = targetUrl
-        ? `URL Preview: ${targetUrl}`
-        : "URL Preview: Enter a valid file name above...";
-    }
 
     async function uploadFile() {
       if (!fileInput.files.length) {
@@ -162,7 +116,7 @@
 
       try {
         const response = await fetch(
-          `https://cloudinary.com{CLOUD_NAME}/auto/upload`,
+          `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,
           { method: "POST", body: formData }
         );
         const data = await response.json();
@@ -172,38 +126,37 @@
         const identifier = data.format
           ? `${data.public_id}.${data.format}`
           : data.public_id;
-
-        uploadStatus.textContent = "Upload complete! Fields below have been auto-filled:";
+        uploadStatus.textContent = "Upload complete. Save this code to download your file later:";
         const box = document.createElement("div");
         box.className = "code-box";
-        box.innerHTML = `<div>Category: ${data.resource_type}</div><div>File Code: ${identifier}</div>`;
+        const category = document.createElement("div");
+        category.textContent = `Category: ${data.resource_type}`;
+        const code = document.createElement("div");
+        code.textContent = `File Code: ${identifier}`;
+        box.append(category, code);
         codeOutput.appendChild(box);
-
-        // Auto-fill Section 2 and Section 3
-        document.getElementById("downloadFileType").value = data.resource_type;
-        document.getElementById("fileIdInput").value = identifier;
-        openFileType.value = data.resource_type;
-        openFileInput.value = identifier;
-        updateUrlPreview();
       } catch (error) {
         uploadStatus.textContent = `Error: ${error.message}`;
       }
     }
 
     async function downloadMyFile() {
-      const resourceType = document.getElementById("downloadFileType").value;
+      const resourceType = document.getElementById("fileType").value;
       const rawInput = document.getElementById("fileIdInput").value.trim();
-      if (!rawInput || rawInput.includes("..") || rawInput.startsWith("/") || rawInput.includes("://")) {
+      if (!rawInput || rawInput.includes("..") || rawInput.startsWith("/") ||
+          rawInput.includes("://")) {
         downloadStatus.textContent = "Enter a valid file code.";
         return;
       }
       const encodedId = rawInput.split("/").map(encodeURIComponent).join("/");
-      const downloadUrl = `https://cloudinary.com{CLOUD_NAME}/${resourceType}/upload/fl_attachment/${encodedId}`;
+      const downloadUrl =
+        `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/fl_attachment/${encodedId}`;
       downloadStatus.textContent = "Checking for your file...";
       try {
         const response = await fetch(downloadUrl);
         if (!response.ok) {
-          downloadStatus.textContent = "File not found or not publicly accessible. Check the code and category.";
+          downloadStatus.textContent =
+            "File not found or not publicly accessible. Check the code and category.";
           return;
         }
         const blob = await response.blob();
@@ -217,17 +170,23 @@
         URL.revokeObjectURL(blobUrl);
         downloadStatus.textContent = "Download started.";
       } catch (error) {
-        downloadStatus.textContent = "Download failed. The file may be private, or the browser may have blocked the request.";
+        downloadStatus.textContent =
+          "Download failed. The file may be private, or the browser may have blocked the request.";
       }
     }
 
     function openFilePage() {
-      const targetUrl = buildEmulatorUrl();
-      if (!targetUrl) {
-        openStatus.textContent = "Enter a valid file name.";
+      const name = document.getElementById("openFileInput").value.trim();
+      const status = document.getElementById("openStatus");
+      if (!name || name.includes("..") || name.startsWith("/") || name.includes("://")) {
+        status.textContent = "Enter a valid file name.";
         return;
       }
-      window.location.href = targetUrl;
+      const resourceType = document.getElementById("openFileType").value;
+      const driveParam = document.getElementById("driveSelect").value;
+      const encodedId = name.split("/").map(encodeURIComponent).join("/");
+      const fileUrl = `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
+      window.location.href = `apple/index.html?${driveParam}=${encodeURIComponent(fileUrl)}`;
     }
   </script>
 </body>
