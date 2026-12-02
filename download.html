@@ -186,7 +186,7 @@
       const resourceType = document.getElementById("openFileType").value;
       const driveChoice = document.getElementById("driveSelect").value;
       const encodedId = name.split("/").map(encodeURIComponent).join("/");
-      const fileUrl = `https://cloudinary.com{CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
+      const fileUrl = `https://cloudinary.com${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
 
       let targetUrl = "";
       if (driveChoice === "d1") {
