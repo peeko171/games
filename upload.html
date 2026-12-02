@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Public File Upload</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; line-height: 1.5; }
+    input, button { display: block; width: 100%; margin-bottom: 12px; padding: 10px; box-sizing: border-box; }
+    #resultBox { word-break: break-all; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <h2>Upload a File</h2>
+  <input type="file" id="fileInput" />
+  <button onclick="uploadFile()">Upload</button>
+  <p id="status"></p>
+  <div id="resultBox"></div>
+
+  <script>
+    const CLOUD_NAME = 'YOUR_CLOUD_NAME';
+    const UPLOAD_PRESET = 'YOUR_UPLOAD_PRESET';
+
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const status = document.getElementById('status');
+      const resultBox = document.getElementById('resultBox');
+
+      if (!fileInput.files.length) {
+        status.textContent = 'Please select a file first.';
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('upload_preset', UPLOAD_PRESET);
+
+      status.textContent = 'Uploading...';
+      resultBox.innerHTML = '';
+
+      try {
+        // 'auto' allows images, videos, PDFs, and raw files
+        const response = await fetch(`https://cloudinary.com{CLOUD_NAME}/auto/upload`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          status.textContent = 'Upload complete!';
+          resultBox.innerHTML = `Hosted File URL: <a href="${data.secure_url}" target="_blank">${data.secure_url}</a>`;
+        } else {
+          status.textContent = `Error: ${data.error.message}`;
+        }
+      } catch (error) {
+        status.textContent = `Upload failed: ${error.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
