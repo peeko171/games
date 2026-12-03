@@ -202,12 +202,26 @@
       return `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedCode}`;
     }
 
-    function loadDiskFromCloudinary() {
+    async function loadDiskFromCloudinary() {
       const fileUrl = getCloudFileUrl();
       if (!fileUrl) {
         cloudStatus.textContent = 'Enter a valid Cloudinary file code.';
         return;
       }
+
+      cloudStatus.textContent = 'Checking that the Cloudinary file exists...';
+      try {
+        const response = await fetch(fileUrl, { method: 'GET' });
+        if (!response.ok) {
+          cloudStatus.textContent = `Cloudinary file not found or unavailable (HTTP ${response.status}). Check the file code and category.`;
+          return;
+        }
+        if (response.body) await response.body.cancel();
+      } catch (error) {
+        cloudStatus.textContent = `Could not verify the Cloudinary file: ${error.message}`;
+        return;
+      }
+
       const drive = document.getElementById('cloud-drive').value;
       const target = new URL(window.location.href);
       target.hash = '';
@@ -219,7 +233,8 @@
       else if (drive === 'd2_hash') target.hash = `,${fileUrl}`;
       else if (drive === 'hd1') target.searchParams.set('s7d1', fileUrl);
       else if (drive === 'hd2') target.searchParams.set('s7d2', fileUrl);
-      cloudStatus.textContent = 'Opening the disk in the emulator...';
+      target.searchParams.set('_cloudReload', String(Date.now()));
+      cloudStatus.textContent = 'File found. Reloading the emulator and opening the disk...';
       window.location.assign(target.toString());
     }
   </script>
