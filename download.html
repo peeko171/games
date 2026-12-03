@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Upload & Download Your Save File</title>
+  <title>Upload &amp; Download Your Save File</title>
   <style>
     body {
       font-family: sans-serif;
@@ -49,7 +49,7 @@
   <div class="box">
     <h2>1. Upload Your File</h2>
     <input type="file" id="fileInput">
-    <button id="uploadButton">Upload & Get File Code</button>
+    <button id="uploadButton">Upload &amp; Get File Code</button>
     <p id="uploadStatus"></p>
     <div id="codeOutput"></div>
   </div>
@@ -78,8 +78,8 @@
     </select>
     <label for="driveSelect">Target Drive:</label>
     <select id="driveSelect">
-      <option value="d1">Floppy Drive 1 (Slot 6, Drive 1)</option>
-      <option value="d2" selected>Floppy Drive 2 (Slot 6, Drive 2)</option>
+      <option value="d1" selected>Floppy Drive 1 (Slot 6, Drive 1)</option>
+      <option value="d2">Floppy Drive 2 (Slot 6, Drive 2)</option>
       <option value="d2_hash">Floppy Drive 2 (Older Apple2TS Comma Hash)</option>
       <option value="hd1">Hard Drive 1 (Slot 7, Drive 1)</option>
       <option value="hd2">Hard Drive 2 (Slot 7, Drive 2)</option>
@@ -109,6 +109,7 @@
         uploadStatus.textContent = "Please select a file first.";
         return;
       }
+
       const formData = new FormData();
       formData.append("file", fileInput.files[0]);
       formData.append("upload_preset", UPLOAD_PRESET);
@@ -120,20 +121,29 @@
           `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,
           { method: "POST", body: formData }
         );
+
         const data = await response.json();
+
         if (!response.ok) {
           throw new Error(data.error?.message || `Upload failed (${response.status}).`);
         }
+
         const identifier = data.format
           ? `${data.public_id}.${data.format}`
           : data.public_id;
-        uploadStatus.textContent = "Upload complete. Save this code to download your file later:";
+
+        uploadStatus.textContent =
+          "Upload complete. Save this code to download your file later:";
+
         const box = document.createElement("div");
         box.className = "code-box";
+
         const category = document.createElement("div");
         category.textContent = `Category: ${data.resource_type}`;
+
         const code = document.createElement("div");
         code.textContent = `File Code: ${identifier}`;
+
         box.append(category, code);
         codeOutput.appendChild(box);
       } catch (error) {
@@ -144,31 +154,43 @@
     async function downloadMyFile() {
       const resourceType = document.getElementById("fileType").value;
       const rawInput = document.getElementById("fileIdInput").value.trim();
-      if (!rawInput || rawInput.includes("..") || rawInput.startsWith("/") ||
-          rawInput.includes("://")) {
+
+      if (
+        !rawInput ||
+        rawInput.includes("..") ||
+        rawInput.startsWith("/") ||
+        rawInput.includes("://")
+      ) {
         downloadStatus.textContent = "Enter a valid file code.";
         return;
       }
+
       const encodedId = rawInput.split("/").map(encodeURIComponent).join("/");
       const downloadUrl =
         `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/fl_attachment/${encodedId}`;
+
       downloadStatus.textContent = "Checking for your file...";
+
       try {
         const response = await fetch(downloadUrl);
+
         if (!response.ok) {
           downloadStatus.textContent =
             "File not found or not publicly accessible. Check the code and category.";
           return;
         }
+
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
+
         link.href = blobUrl;
         link.download = rawInput.split("/").pop();
         document.body.appendChild(link);
         link.click();
         link.remove();
         URL.revokeObjectURL(blobUrl);
+
         downloadStatus.textContent = "Download started.";
       } catch (error) {
         downloadStatus.textContent =
@@ -176,32 +198,55 @@
       }
     }
 
-    function openFilePage() {
+    async function openFilePage() {
       const name = document.getElementById("openFileInput").value.trim();
-      const status = document.getElementById("openStatus");
-      if (!name || name.includes("..") || name.startsWith("/") || name.includes("://")) {
-        status.textContent = "Enter a valid file name.";
+
+      if (
+        !name ||
+        name.includes("..") ||
+        name.startsWith("/") ||
+        name.includes("://")
+      ) {
+        openStatus.textContent = "Enter a valid file name.";
         return;
       }
+
       const resourceType = document.getElementById("openFileType").value;
       const driveChoice = document.getElementById("driveSelect").value;
       const encodedId = name.split("/").map(encodeURIComponent).join("/");
-      const fileUrl = `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
+      const fileUrl =
+        `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedId}`;
 
-      let targetUrl = "";
-      if (driveChoice === "d1") {
-        targetUrl = `apple/index.html#${fileUrl}`;
-      } else if (driveChoice === "d2") {
-        targetUrl = `apple/index.html?s6d2=${fileUrl}`;
-      } else if (driveChoice === "d2_hash") {
-        targetUrl = `apple/index.html#,${fileUrl}`;
-      } else if (driveChoice === "hd1") {
-        targetUrl = `apple/index.html?s7d1=${fileUrl}`;
-      } else if (driveChoice === "hd2") {
-        targetUrl = `apple/index.html?s7d2=${fileUrl}`;
+      openStatus.textContent = "Checking for your file...";
+
+      try {
+        const response = await fetch(fileUrl, { method: "HEAD" });
+
+        if (!response.ok) {
+          openStatus.textContent =
+            "File not found or not publicly accessible. Check the name and category.";
+          return;
+        }
+
+        let targetUrl = "";
+
+        if (driveChoice === "d1") {
+          targetUrl = `apple/index.html#${fileUrl}`;
+        } else if (driveChoice === "d2") {
+          targetUrl = `apple/index.html?s6d2=${fileUrl}`;
+        } else if (driveChoice === "d2_hash") {
+          targetUrl = `apple/index.html#,${fileUrl}`;
+        } else if (driveChoice === "hd1") {
+          targetUrl = `apple/index.html?s7d1=${fileUrl}`;
+        } else if (driveChoice === "hd2") {
+          targetUrl = `apple/index.html?s7d2=${fileUrl}`;
+        }
+
+        window.location.href = targetUrl;
+      } catch (error) {
+        openStatus.textContent =
+          "Could not check the file. The browser may be blocking the request, or the file may be inaccessible.";
       }
-
-      window.location.href = targetUrl;
     }
   </script>
 </body>
