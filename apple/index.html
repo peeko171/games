@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8" />
   <link rel="icon" href="favicon.png" />
@@ -9,109 +8,67 @@
   <meta name="description" content="Apple II Emulator in TypeScript" />
   <link rel="apple-touch-icon" href="logo192.png" />
   <link rel="manifest" href="manifest.json" />
-
   <link rel="preload" href="./assets/PrintChar21-BPcMFCkc.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/PRNumber3-Dr8uhRD_.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/Silver-CCeE2eVZ.woff2" as="font" type="font/woff2" crossorigin />
-
   <script>
     window.assetRegistry = {
-      bgImage: "assets/crt.png",
-      bgImgApple2Plus: "assets/nec_monitor.png",
-      monitorOpeningMask: "assets/crt-opening-mask.png",
-      disk2off: "assets/disk2off.png",
-      disk2on: "assets/disk2on.png",
-      disk2offEmpty: "assets/disk2off-empty.png",
-      disk2onEmpty: "assets/disk2on-empty.png",
-      floppy35off: "assets/floppy35off.png",
-      floppy35on: "assets/floppy35on.png",
-      floppy35offEmpty: "assets/floppy35off-empty.png",
-      floppy35onEmpty: "assets/floppy35on-empty.png",
-      hardDriveOff: "assets/harddrive.png",
-      hardDriveOn: "assets/harddriveOn.png",
-      diskicons: "assets/diskicons.png",
-      runningGuy: "assets/runningGuy.gif",
-      dotCursor: "dot.png",
-      driveMotor: "assets/driveMotor.mp3",
-      driveTrackOffEnd: "assets/driveTrackOffEnd.mp3",
-      driveTrackSeekLong: "assets/driveTrackSeekLong.mp3",
-      imagewriterPrint: "assets/imagewriterPrint.mp3",
-      imagewriterLinefeed: "assets/imagewriterLinefeed.mp3",
+      bgImage: "assets/crt.png", bgImgApple2Plus: "assets/nec_monitor.png",
+      monitorOpeningMask: "assets/crt-opening-mask.png", disk2off: "assets/disk2off.png",
+      disk2on: "assets/disk2on.png", disk2offEmpty: "assets/disk2off-empty.png",
+      disk2onEmpty: "assets/disk2on-empty.png", floppy35off: "assets/floppy35off.png",
+      floppy35on: "assets/floppy35on.png", floppy35offEmpty: "assets/floppy35off-empty.png",
+      floppy35onEmpty: "assets/floppy35on-empty.png", hardDriveOff: "assets/harddrive.png",
+      hardDriveOn: "assets/harddriveOn.png", diskicons: "assets/diskicons.png",
+      runningGuy: "assets/runningGuy.gif", dotCursor: "dot.png", driveMotor: "assets/driveMotor.mp3",
+      driveTrackOffEnd: "assets/driveTrackOffEnd.mp3", driveTrackSeekLong: "assets/driveTrackSeekLong.mp3",
+      imagewriterPrint: "assets/imagewriterPrint.mp3", imagewriterLinefeed: "assets/imagewriterLinefeed.mp3",
       imagewriterTurnOn: "assets/imagewriterTurnOn.mp3",
     };
   </script>
-
   <title>Apple2TS - Apple II Emulator in TypeScript</title>
   <script type="module" crossorigin src="./assets/index-DwbBysFO.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Im4JFmd_.css">
-
   <style>
-    #cloudinary-toggle {
-      position: fixed; right: 18px; bottom: 18px; z-index: 2147483000;
-      border: 0; border-radius: 24px; padding: 12px 16px; color: #fff;
-      background: #0284c7; box-shadow: 0 2px 12px #0008;
-      font: 600 14px sans-serif; cursor: pointer;
-    }
-    #cloudinary-panel {
-      position: fixed; right: 18px; bottom: 72px; z-index: 2147483000;
-      display: none; width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
-      padding: 14px; border: 1px solid #475569; border-radius: 10px;
-      color: #f8fafc; background: #0f172a; box-shadow: 0 4px 20px #0009;
-      font: 13px/1.45 sans-serif; text-align: left;
-    }
-    #cloudinary-panel.open { display: block; }
-    #cloudinary-panel h3 { margin: 0 0 10px; color: #38bdf8; font-size: 15px; }
-    #cloudinary-panel label { display: block; margin: 9px 0 4px; }
-    #cloudinary-panel input, #cloudinary-panel select,
-    #cloudinary-panel button.action {
-      box-sizing: border-box; width: 100%; min-height: 36px; margin: 0 0 7px;
-      padding: 7px 9px; border: 1px solid #475569; border-radius: 5px;
-      color: #fff; background: #1e293b; font: inherit;
-    }
-    #cloudinary-panel button.action { border: 0; background: #0284c7; font-weight: 700; cursor: pointer; }
-    #cloudinary-panel button.action:hover { background: #0369a1; }
-    #cloudinary-panel .hint { margin: 2px 0 9px; color: #cbd5e1; font-size: 11px; }
-    #cloudinary-status { min-height: 18px; color: #bae6fd; overflow-wrap: anywhere; }
+    #cloudinary-toggle { position:fixed; right:18px; bottom:18px; z-index:2147483000; border:0; border-radius:24px; padding:12px 16px; color:#fff; background:#0284c7; box-shadow:0 2px 12px #0008; font:600 14px sans-serif; cursor:pointer; }
+    #cloudinary-panel { position:fixed; right:18px; bottom:72px; z-index:2147483000; display:none; width:min(360px,calc(100vw - 32px)); box-sizing:border-box; padding:14px; border:1px solid #475569; border-radius:10px; color:#f8fafc; background:#0f172a; box-shadow:0 4px 20px #0009; font:13px/1.45 sans-serif; text-align:left; }
+    #cloudinary-panel.open { display:block; }
+    #cloudinary-panel h3 { margin:0 0 10px; color:#38bdf8; font-size:15px; }
+    #cloudinary-panel label { display:block; margin:9px 0 4px; }
+    #cloudinary-panel input[type="text"], #cloudinary-panel select, #cloudinary-panel button.action { box-sizing:border-box; width:100%; min-height:36px; margin:0 0 7px; padding:7px 9px; border:1px solid #475569; border-radius:5px; color:#fff; background:#1e293b; font:inherit; }
+    #cloudinary-panel button.action { border:0; background:#0284c7; font-weight:700; cursor:pointer; }
+    #cloudinary-panel button.action:hover { background:#0369a1; }
+    #cloudinary-panel .hint { margin:2px 0 9px; color:#cbd5e1; font-size:11px; }
+    #cloudinary-status { min-height:18px; color:#bae6fd; overflow-wrap:anywhere; }
+    #cloud-direct-save-row { display:flex; align-items:flex-start; gap:8px; margin:8px 0; color:#e2e8f0; font-size:12px; }
+    #cloud-direct-save-row input { margin-top:3px; }
   </style>
 </head>
-
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
   <div id="root"></div>
-
   <button id="cloudinary-toggle" type="button" aria-controls="cloudinary-panel" aria-expanded="false">☁ Cloudinary</button>
   <section id="cloudinary-panel" aria-label="Cloudinary disk save and load">
     <h3>Save to / Load from Cloudinary</h3>
     <button class="action" id="cloud-save-button" type="button">Save current disk directly to Cloudinary</button>
-    <p class="hint">This triggers the emulator’s “Download Disk...” action and uploads its disk image directly; it does not ask you to select a downloaded file.</p>
-
+    <label id="cloud-direct-save-row"><input id="cloud-direct-save" type="checkbox" checked />Route emulator “Download Disk...” saves directly to Cloudinary</label>
+    <p class="hint">When enabled, choosing “Download Disk...” uploads the disk instead of downloading it to your device. The separate save button triggers the same emulator export.</p>
     <label for="cloud-file-code">Cloudinary file code</label>
     <input id="cloud-file-code" type="text" placeholder="e.g. folder/mydisk.dsk" autocomplete="off" />
     <label for="cloud-resource-type">File category</label>
-    <select id="cloud-resource-type">
-      <option value="raw" selected>Disk image / other file</option>
-      <option value="image">Image</option>
-      <option value="video">Video / audio</option>
-    </select>
+    <select id="cloud-resource-type"><option value="raw" selected>Disk image / other file</option><option value="image">Image</option><option value="video">Video / audio</option></select>
     <label for="cloud-drive">Load into drive</label>
-    <select id="cloud-drive">
-      <option value="d1">Floppy Drive 1</option>
-      <option value="d2">Floppy Drive 2</option>
-      <option value="d2_hash">Floppy Drive 2 (legacy)</option>
-      <option value="hd1">Hard Drive 1</option>
-      <option value="hd2">Hard Drive 2</option>
-    </select>
+    <select id="cloud-drive"><option value="d1">Floppy Drive 1</option><option value="d2">Floppy Drive 2</option><option value="d2_hash">Floppy Drive 2 (legacy)</option><option value="hd1">Hard Drive 1</option><option value="hd2">Hard Drive 2</option></select>
     <button class="action" id="cloud-load-button" type="button">Load from Cloudinary</button>
     <div id="cloudinary-status" role="status" aria-live="polite"></div>
   </section>
-
   <script>
-    // Cloudinary unsigned upload preset. Configure this preset as unsigned in Cloudinary.
     const CLOUD_NAME = 'peeko171';
     const UPLOAD_PRESET = 'peeko171';
     const cloudPanel = document.getElementById('cloudinary-panel');
     const cloudStatus = document.getElementById('cloudinary-status');
     const cloudToggle = document.getElementById('cloudinary-toggle');
+    const directSaveCheckbox = document.getElementById('cloud-direct-save');
     const originalCreateObjectURL = URL.createObjectURL.bind(URL);
     const emulatorBlobs = new Map();
     let cloudSavePending = false;
@@ -144,17 +101,27 @@
     document.getElementById('cloud-save-button').addEventListener('click', saveCurrentDiskToCloudinary);
     document.getElementById('cloud-load-button').addEventListener('click', loadDiskFromCloudinary);
 
+    function isDownloadDiskAction(target) {
+      const element = target instanceof Element ? target.closest('button, [role="menuitem"], [role="button"], a, [tabindex]') : null;
+      if (!element || element.closest('#cloudinary-panel')) return false;
+      const text = (element.innerText || element.textContent || '').trim().replace(/\s+/g, ' ');
+      return /^Download Disk(?:\s*(?:\.\.\.|…))?$/i.test(text);
+    }
+
+    document.addEventListener('click', event => {
+      if (directSaveCheckbox.checked && isDownloadDiskAction(event.target)) {
+        cloudSavePending = true;
+        cloudStatus.textContent = 'Capturing the emulator disk export for Cloudinary...';
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = window.setTimeout(() => {
+          cloudSavePending = false;
+          cloudStatus.textContent = 'Could not capture the disk export. Try the Cloudinary save button or disable direct-save routing.';
+        }, 15000);
+      }
+    }, true);
+
     function findDownloadDiskAction() {
-      const labels = [...document.querySelectorAll('button, [role="menuitem"], [role="button"], a, div, span')];
-      return labels.find(element => {
-        if (element.closest('#cloudinary-panel')) return false;
-        const text = (element.innerText || element.textContent || '').trim().replace(/\s+/g, ' ');
-        if (!/^Download Disk(?:\s*(?:\.\.\.|…))?$/i.test(text)) return false;
-        return ![...element.children].some(child => {
-          const childText = (child.innerText || child.textContent || '').trim().replace(/\s+/g, ' ');
-          return /^Download Disk(?:\s*(?:\.\.\.|…))?$/i.test(childText);
-        });
-      });
+      return [...document.querySelectorAll('button, [role="menuitem"], [role="button"], a, [tabindex]')].find(isDownloadDiskAction);
     }
 
     function saveCurrentDiskToCloudinary() {
@@ -164,11 +131,12 @@
         return;
       }
       cloudSavePending = true;
-      cloudStatus.textContent = 'Requesting the current disk image from the emulator...';
+      clearTimeout(cloudSaveTimer);
       cloudSaveTimer = window.setTimeout(() => {
         cloudSavePending = false;
         cloudStatus.textContent = 'The emulator did not provide a disk download. Open the disk menu and try again.';
       }, 15000);
+      cloudStatus.textContent = 'Requesting the current disk image from the emulator...';
       action.click();
     }
 
@@ -179,9 +147,7 @@
       formData.append('upload_preset', UPLOAD_PRESET);
       cloudStatus.textContent = `Uploading ${filename} directly to Cloudinary...`;
       try {
-        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
-          method: 'POST', body: formData
-        });
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, { method:'POST', body:formData });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error?.message || `Upload failed (${response.status}).`);
         const code = data.format ? `${data.public_id}.${data.format}` : data.public_id;
@@ -195,8 +161,7 @@
 
     function getCloudFileUrl() {
       const rawCode = document.getElementById('cloud-file-code').value.trim();
-      if (!rawCode || rawCode.includes('..') || rawCode.startsWith('/') ||
-          rawCode.includes('://') || rawCode.includes('\\') || /[?#]/.test(rawCode)) return null;
+      if (!rawCode || rawCode.includes('..') || rawCode.startsWith('/') || rawCode.includes('://') || rawCode.includes('\\') || /[?#]/.test(rawCode)) return null;
       const encodedCode = rawCode.split('/').map(encodeURIComponent).join('/');
       const resourceType = document.getElementById('cloud-resource-type').value;
       return `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedCode}`;
@@ -204,10 +169,7 @@
 
     function loadDiskFromCloudinary() {
       const fileUrl = getCloudFileUrl();
-      if (!fileUrl) {
-        cloudStatus.textContent = 'Enter a valid Cloudinary file code.';
-        return;
-      }
+      if (!fileUrl) { cloudStatus.textContent = 'Enter a valid Cloudinary file code.'; return; }
       const drive = document.getElementById('cloud-drive').value;
       const target = new URL(window.location.href);
       target.hash = '';
@@ -219,14 +181,10 @@
       else if (drive === 'd2_hash') target.hash = `,${fileUrl}`;
       else if (drive === 'hd1') target.searchParams.set('s7d1', fileUrl);
       else if (drive === 'hd2') target.searchParams.set('s7d2', fileUrl);
-
-      // Hash-only navigation does not reload the emulator. Change a harmless
-      // query value as well so every drive choice causes a full page navigation.
       target.searchParams.set('_cloudReload', String(Date.now()));
       cloudStatus.textContent = 'Reloading the emulator and loading the disk...';
       window.location.assign(target.toString());
     }
   </script>
 </body>
-
 </html>
