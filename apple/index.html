@@ -222,6 +222,11 @@
         return;
       }
 
+      if (!window.confirm('load?')) {
+        cloudStatus.textContent = 'Load cancelled.';
+        return;
+      }
+
       const drive = document.getElementById('cloud-drive').value;
       const target = new URL(window.location.href);
       target.hash = '';
