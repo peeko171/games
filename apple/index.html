@@ -10,12 +10,10 @@
   <link rel="apple-touch-icon" href="logo192.png" />
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Preload custom fonts -->
   <link rel="preload" href="./assets/PrintChar21-BPcMFCkc.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/PRNumber3-Dr8uhRD_.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/Silver-CCeE2eVZ.woff2" as="font" type="font/woff2" crossorigin />
 
-  <!-- Asset Registry Script -->
   <script>
     window.assetRegistry = {
       bgImage: "assets/crt.png",
@@ -48,77 +46,63 @@
   <link rel="stylesheet" crossorigin href="./assets/index-Im4JFmd_.css">
 
   <style>
-    #cloud-disk-injector {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #475569;
-      font-family: sans-serif;
-      font-size: 13px;
+    #cloudinary-toggle {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2147483000;
+      border: 0;
+      border-radius: 24px;
+      padding: 12px 16px;
+      color: #fff;
+      background: #0284c7;
+      box-shadow: 0 2px 12px #0008;
+      font: 600 14px sans-serif;
+      cursor: pointer;
+    }
+    #cloudinary-panel {
+      position: fixed;
+      right: 18px;
+      bottom: 72px;
+      z-index: 2147483000;
+      display: none;
+      width: min(360px, calc(100vw - 32px));
+      box-sizing: border-box;
+      padding: 14px;
+      border: 1px solid #475569;
+      border-radius: 10px;
       color: #f8fafc;
+      background: #0f172a;
+      box-shadow: 0 4px 20px #0009;
+      font: 13px/1.45 sans-serif;
       text-align: left;
     }
-    #cloud-disk-injector h4 {
-      margin: 0 0 8px 0;
-      font-size: 13px;
-      color: #38bdf8;
-    }
-    #cloud-disk-injector .cloud-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-    #cloud-disk-injector input[type="text"],
-    #cloud-disk-injector select {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: 4px;
+    #cloudinary-panel.open { display: block; }
+    #cloudinary-panel h3 { margin: 0 0 10px; color: #38bdf8; font-size: 15px; }
+    #cloudinary-panel label { display: block; margin: 9px 0 4px; }
+    #cloudinary-panel input, #cloudinary-panel select,
+    #cloudinary-panel button.action {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 36px;
+      margin: 0 0 7px;
+      padding: 7px 9px;
       border: 1px solid #475569;
-      background: #1e293b;
+      border-radius: 5px;
       color: #fff;
-      font-size: 12px;
+      background: #1e293b;
+      font: inherit;
     }
-    #cloud-disk-injector input[type="file"] {
-      flex: 1;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    #cloud-disk-injector button {
+    #cloudinary-panel input[type="file"] { font-size: 12px; }
+    #cloudinary-panel button.action {
+      border: 0;
       background: #0284c7;
-      color: #fff;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 4px;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 12px;
-      font-weight: bold;
-      white-space: nowrap;
     }
-    #cloud-disk-injector button:hover {
-      background: #0369a1;
-    }
-    #cloud-disk-injector button.sec {
-      background: #334155;
-    }
-    #cloud-disk-injector button.sec:hover {
-      background: #475569;
-    }
-    .cloud-code-out {
-      background: #1e293b;
-      padding: 6px 8px;
-      border-radius: 4px;
-      font-family: monospace;
-      font-size: 11px;
-      margin-bottom: 8px;
-      user-select: all;
-      word-break: break-all;
-    }
-    #cloudUploadStatus,
-    #cloudDownloadStatus {
-      font-size: 12px;
-      margin-bottom: 6px;
-      color: #94a3b8;
-    }
+    #cloudinary-panel button.action:hover { background: #0369a1; }
+    #cloudinary-panel .hint { margin: 2px 0 9px; color: #cbd5e1; font-size: 11px; }
+    #cloudinary-status { min-height: 18px; color: #bae6fd; overflow-wrap: anywhere; }
   </style>
 </head>
 
@@ -126,184 +110,125 @@
   <noscript>You need to enable JavaScript to run this app.</noscript>
   <div id="root"></div>
 
+  <button id="cloudinary-toggle" type="button" aria-controls="cloudinary-panel" aria-expanded="false">☁ Cloudinary</button>
+  <section id="cloudinary-panel" aria-label="Cloudinary disk save and load">
+    <h3>Save to / Load from Cloudinary</h3>
+    <label for="cloud-save-file">Save a disk image to Cloudinary</label>
+    <input id="cloud-save-file" type="file" accept=".dsk,.woz,.po,.2mg,.hdv,.zip,.7z,.gz" />
+    <p class="hint">To save the disk currently in the emulator, first choose “Download Disk...” in the emulator menu, then select that downloaded image here.</p>
+    <button class="action" id="cloud-save-button" type="button">Save selected disk to Cloudinary</button>
+
+    <label for="cloud-file-code">Cloudinary file code</label>
+    <input id="cloud-file-code" type="text" placeholder="e.g. folder/mydisk.dsk" autocomplete="off" />
+    <label for="cloud-resource-type">File category</label>
+    <select id="cloud-resource-type">
+      <option value="raw" selected>Disk image / other file</option>
+      <option value="image">Image</option>
+      <option value="video">Video / audio</option>
+    </select>
+    <label for="cloud-drive">Load into drive</label>
+    <select id="cloud-drive">
+      <option value="d1">Floppy Drive 1</option>
+      <option value="d2">Floppy Drive 2</option>
+      <option value="d2_hash">Floppy Drive 2 (legacy)</option>
+      <option value="hd1">Hard Drive 1</option>
+      <option value="hd2">Hard Drive 2</option>
+    </select>
+    <button class="action" id="cloud-load-button" type="button">Load from Cloudinary</button>
+    <div id="cloudinary-status" role="status" aria-live="polite"></div>
+  </section>
+
   <script>
+    // Cloudinary unsigned upload preset. Configure this preset as unsigned in Cloudinary.
     const CLOUD_NAME = 'peeko171';
     const UPLOAD_PRESET = 'peeko171';
 
-    function createCloudPanel() {
-      const box = document.createElement('div');
-      box.id = 'cloud-disk-injector';
-      box.innerHTML = `
-        <h4>☁️ Save to / Load from Cloudinary</h4>
-        <div class="cloud-row">
-          <input type="file" id="cloudFileInput" accept=".dsk,.woz,.po,.2mg,.hdv" aria-label="Choose a disk image to save to Cloudinary" />
-          <button type="button" id="cloudUploadBtn">Save to Cloudinary</button>
-        </div>
-        <div id="cloudUploadStatus" role="status" aria-live="polite"></div>
+    const cloudPanel = document.getElementById('cloudinary-panel');
+    const cloudStatus = document.getElementById('cloudinary-status');
+    const cloudToggle = document.getElementById('cloudinary-toggle');
 
-        <div class="cloud-row">
-          <select id="cloudFileType" style="max-width: 115px;" aria-label="Cloudinary file category">
-            <option value="raw">Disk (.dsk/.woz)</option>
-            <option value="image">Image/PDF</option>
-          </select>
-          <input type="text" id="cloudFileIdInput" placeholder="Enter your exact File Code" aria-label="Cloudinary file code" />
-          <button type="button" id="cloudInsertBtn">Load from Cloudinary</button>
-          <button type="button" class="sec" id="cloudDownloadBtn">Download</button>
-        </div>
-        <div id="cloudDownloadStatus" role="status" aria-live="polite"></div>
-      `;
-
-      box.addEventListener('keydown', (e) => e.stopPropagation());
-      box.addEventListener('keyup', (e) => e.stopPropagation());
-
-      box.querySelector('#cloudUploadBtn').onclick = cloudUploadFile;
-      box.querySelector('#cloudInsertBtn').onclick = loadIntoApple2;
-      box.querySelector('#cloudDownloadBtn').onclick = cloudDownloadFile;
-
-      return box;
-    }
-
-    const observer = new MutationObserver(() => {
-      if (document.getElementById('cloud-disk-injector')) return;
-
-      const candidates = document.querySelectorAll('[role="dialog"], .modal-content, .chooser-dialog, div');
-      for (const el of candidates) {
-        const text = el.textContent || '';
-        if (
-          (text.includes('Choose a Disk Image') || text.includes('Select Disk') || text.includes('Load Disk')) &&
-          el.querySelector('input[type="file"]') &&
-          el.offsetHeight > 100 &&
-          el.offsetHeight < 800
-        ) {
-          el.appendChild(createCloudPanel());
-          break;
-        }
-      }
+    cloudToggle.addEventListener('click', () => {
+      const isOpen = cloudPanel.classList.toggle('open');
+      cloudToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    observer.observe(document.body, { childList: true, subtree: true });
+    // Keep emulator keyboard shortcuts from handling keystrokes in this panel.
+    cloudPanel.addEventListener('keydown', event => event.stopPropagation());
+    cloudPanel.addEventListener('keyup', event => event.stopPropagation());
 
-    async function cloudUploadFile() {
-      const fileInput = document.getElementById('cloudFileInput');
-      const status = document.getElementById('cloudUploadStatus');
+    document.getElementById('cloud-save-button').addEventListener('click', uploadDiskToCloudinary);
+    document.getElementById('cloud-load-button').addEventListener('click', loadDiskFromCloudinary);
 
-      if (!fileInput.files.length) {
-        status.textContent = 'Select a disk image first.';
+    async function uploadDiskToCloudinary() {
+      const file = document.getElementById('cloud-save-file').files[0];
+      if (!file) {
+        cloudStatus.textContent = 'Choose a disk image first. To save the running disk, use the emulator’s Download Disk menu item first.';
         return;
       }
 
       const formData = new FormData();
-      formData.append('file', fileInput.files[0]);
+      formData.append('file', file);
       formData.append('upload_preset', UPLOAD_PRESET);
-
-      status.textContent = 'Uploading to Cloudinary...';
+      cloudStatus.textContent = 'Uploading disk to Cloudinary...';
 
       try {
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
           method: 'POST',
           body: formData
         });
-        const data = await res.json();
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || `Upload failed (${response.status}).`);
 
-        if (res.ok) {
-          const fileId = data.format ? `${data.public_id}.${data.format}` : data.public_id;
-          status.replaceChildren();
-          const result = document.createElement('div');
-          result.className = 'cloud-code-out';
-          result.textContent = `Saved! Type: ${data.resource_type} | Code: ${fileId}`;
-          status.appendChild(result);
-        } else {
-          status.textContent = `Error: ${data.error ? data.error.message : 'Upload rejected'}`;
-        }
-      } catch (err) {
-        status.textContent = `Upload failed: ${err.message}`;
+        const code = data.format ? `${data.public_id}.${data.format}` : data.public_id;
+        document.getElementById('cloud-file-code').value = code;
+        document.getElementById('cloud-resource-type').value = data.resource_type || 'raw';
+        cloudStatus.textContent = `Saved. File code: ${code} (category: ${data.resource_type || 'raw'}). Keep this code to load it later.`;
+      } catch (error) {
+        cloudStatus.textContent = `Upload failed: ${error.message}`;
       }
     }
 
-    function getCleanCloudinaryUrl() {
-      const fileType = document.getElementById('cloudFileType').value;
-      const rawInput = document.getElementById('cloudFileIdInput').value.trim();
-      const invalid = !rawInput || rawInput.includes('..') || rawInput.startsWith('/') ||
-        rawInput.includes('://') || rawInput.includes('\\');
-      if (invalid) return null;
-
-      const encodedPath = rawInput.split('/').map(encodeURIComponent).join('/');
-      return {
-        cleanPath: rawInput,
-        directUrl: `https://res.cloudinary.com/${CLOUD_NAME}/${fileType}/upload/${encodedPath}`,
-        downloadUrl: `https://res.cloudinary.com/${CLOUD_NAME}/${fileType}/upload/fl_attachment/${encodedPath}`
-      };
+    function getCloudFileUrl() {
+      const rawCode = document.getElementById('cloud-file-code').value.trim();
+      if (!rawCode || rawCode.includes('..') || rawCode.startsWith('/') ||
+          rawCode.includes('://') || rawCode.includes('\\') || /[?#]/.test(rawCode)) {
+        return null;
+      }
+      const encodedCode = rawCode.split('/').map(encodeURIComponent).join('/');
+      const resourceType = document.getElementById('cloud-resource-type').value;
+      return `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedCode}`;
     }
 
-    async function loadIntoApple2() {
-      const status = document.getElementById('cloudDownloadStatus');
-      const urls = getCleanCloudinaryUrl();
-      if (!urls) {
-        status.textContent = 'Enter a valid Cloudinary File Code.';
+    function loadDiskFromCloudinary() {
+      const fileUrl = getCloudFileUrl();
+      if (!fileUrl) {
+        cloudStatus.textContent = 'Enter a valid Cloudinary file code.';
         return;
       }
 
-      status.textContent = 'Loading disk from Cloudinary...';
+      const drive = document.getElementById('cloud-drive').value;
+      const current = new URL(window.location.href);
+      current.hash = '';
+      current.searchParams.delete('s6d2');
+      current.searchParams.delete('s7d1');
+      current.searchParams.delete('s7d2');
 
-      try {
-        const response = await fetch(urls.directUrl);
-        if (!response.ok) {
-          status.textContent = 'Disk not found. Verify the File Code and category.';
-          return;
-        }
-
-        const blob = await response.blob();
-        const fileName = urls.cleanPath.split('/').pop();
-        const diskFile = new File([blob], fileName, { type: 'application/octet-stream' });
-
-        const nativeFileInput = document.querySelector('#root input[type="file"]');
-        if (nativeFileInput) {
-          const dataTransfer = new DataTransfer();
-          dataTransfer.items.add(diskFile);
-          nativeFileInput.files = dataTransfer.files;
-          nativeFileInput.dispatchEvent(new Event('change', { bubbles: true }));
-          status.textContent = 'Disk loaded into the emulator.';
-        } else {
-          window.location.hash = urls.directUrl;
-          window.location.reload();
-        }
-      } catch (err) {
-        status.textContent = `Load failed: ${err.message}`;
-      }
-    }
-
-    async function cloudDownloadFile() {
-      const status = document.getElementById('cloudDownloadStatus');
-      const urls = getCleanCloudinaryUrl();
-      if (!urls) {
-        status.textContent = 'Enter a valid Cloudinary File Code.';
-        return;
+      // Apple2TS accepts disk URLs in its startup hash/query parameters. Navigating
+      // through the app URL lets its own disk loader mount the image automatically.
+      if (drive === 'd1') {
+        current.hash = fileUrl;
+      } else if (drive === 'd2') {
+        current.searchParams.set('s6d2', fileUrl);
+      } else if (drive === 'd2_hash') {
+        current.hash = `,${fileUrl}`;
+      } else if (drive === 'hd1') {
+        current.searchParams.set('s7d1', fileUrl);
+      } else if (drive === 'hd2') {
+        current.searchParams.set('s7d2', fileUrl);
       }
 
-      status.textContent = 'Downloading from Cloudinary...';
-
-      try {
-        const response = await fetch(urls.downloadUrl);
-        if (!response.ok) {
-          status.textContent = 'File not found. Verify the File Code and category.';
-          return;
-        }
-
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const fileName = urls.cleanPath.split('/').pop();
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-
-        status.textContent = 'Download started.';
-      } catch (err) {
-        status.textContent = `Download failed: ${err.message}`;
-      }
+      cloudStatus.textContent = 'Opening the disk in the emulator...';
+      window.location.assign(current.toString());
     }
   </script>
 </body>
