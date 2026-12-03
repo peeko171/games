@@ -134,23 +134,23 @@
       const box = document.createElement('div');
       box.id = 'cloud-disk-injector';
       box.innerHTML = `
-        <h4>☁️ Cloud Disk Storage</h4>
+        <h4>☁️ Save to / Load from Cloudinary</h4>
         <div class="cloud-row">
-          <input type="file" id="cloudFileInput" />
-          <button type="button" id="cloudUploadBtn">Save to Cloud</button>
+          <input type="file" id="cloudFileInput" accept=".dsk,.woz,.po,.2mg,.hdv" aria-label="Choose a disk image to save to Cloudinary" />
+          <button type="button" id="cloudUploadBtn">Save to Cloudinary</button>
         </div>
-        <div id="cloudUploadStatus"></div>
+        <div id="cloudUploadStatus" role="status" aria-live="polite"></div>
 
         <div class="cloud-row">
-          <select id="cloudFileType" style="max-width: 115px;">
+          <select id="cloudFileType" style="max-width: 115px;" aria-label="Cloudinary file category">
             <option value="raw">Disk (.dsk/.woz)</option>
             <option value="image">Image/PDF</option>
           </select>
-          <input type="text" id="cloudFileIdInput" placeholder="Enter your exact File Code" />
-          <button type="button" id="cloudInsertBtn">Load Disk</button>
+          <input type="text" id="cloudFileIdInput" placeholder="Enter your exact File Code" aria-label="Cloudinary file code" />
+          <button type="button" id="cloudInsertBtn">Load from Cloudinary</button>
           <button type="button" class="sec" id="cloudDownloadBtn">Download</button>
         </div>
-        <div id="cloudDownloadStatus"></div>
+        <div id="cloudDownloadStatus" role="status" aria-live="polite"></div>
       `;
 
       box.addEventListener('keydown', (e) => e.stopPropagation());
@@ -188,7 +188,7 @@
       const status = document.getElementById('cloudUploadStatus');
 
       if (!fileInput.files.length) {
-        status.textContent = 'Select a disk file first.';
+        status.textContent = 'Select a disk image first.';
         return;
       }
 
@@ -196,7 +196,7 @@
       formData.append('file', fileInput.files[0]);
       formData.append('upload_preset', UPLOAD_PRESET);
 
-      status.textContent = 'Uploading to cloud...';
+      status.textContent = 'Uploading to Cloudinary...';
 
       try {
         const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
@@ -207,7 +207,11 @@
 
         if (res.ok) {
           const fileId = data.format ? `${data.public_id}.${data.format}` : data.public_id;
-          status.innerHTML = `<div class="cloud-code-out">Saved! Type: <strong>${data.resource_type}</strong> | Code: <strong>${fileId}</strong></div>`;
+          status.replaceChildren();
+          const result = document.createElement('div');
+          result.className = 'cloud-code-out';
+          result.textContent = `Saved! Type: ${data.resource_type} | Code: ${fileId}`;
+          status.appendChild(result);
         } else {
           status.textContent = `Error: ${data.error ? data.error.message : 'Upload rejected'}`;
         }
@@ -219,13 +223,15 @@
     function getCleanCloudinaryUrl() {
       const fileType = document.getElementById('cloudFileType').value;
       const rawInput = document.getElementById('cloudFileIdInput').value.trim();
-      const cleanPath = rawInput.replace(/^\/+|(\.\.)/g, '');
-      if (!cleanPath) return null;
+      const invalid = !rawInput || rawInput.includes('..') || rawInput.startsWith('/') ||
+        rawInput.includes('://') || rawInput.includes('\\');
+      if (invalid) return null;
 
+      const encodedPath = rawInput.split('/').map(encodeURIComponent).join('/');
       return {
-        cleanPath,
-        directUrl: `https://res.cloudinary.com/${CLOUD_NAME}/${fileType}/upload/${cleanPath}`,
-        downloadUrl: `https://res.cloudinary.com/${CLOUD_NAME}/${fileType}/upload/fl_attachment/${cleanPath}`
+        cleanPath: rawInput,
+        directUrl: `https://res.cloudinary.com/${CLOUD_NAME}/${fileType}/upload/${encodedPath}`,
+        downloadUrl: `https://res.cloudinary.com/${CLOUD_NAME}/${fileType}/upload/fl_attachment/${encodedPath}`
       };
     }
 
@@ -233,16 +239,16 @@
       const status = document.getElementById('cloudDownloadStatus');
       const urls = getCleanCloudinaryUrl();
       if (!urls) {
-        status.textContent = 'Enter your exact File Code.';
+        status.textContent = 'Enter a valid Cloudinary File Code.';
         return;
       }
 
-      status.textContent = 'Loading disk into emulator...';
+      status.textContent = 'Loading disk from Cloudinary...';
 
       try {
         const response = await fetch(urls.directUrl);
         if (!response.ok) {
-          status.textContent = 'Disk not found. Verify File Code & Type.';
+          status.textContent = 'Disk not found. Verify the File Code and category.';
           return;
         }
 
@@ -256,13 +262,13 @@
           dataTransfer.items.add(diskFile);
           nativeFileInput.files = dataTransfer.files;
           nativeFileInput.dispatchEvent(new Event('change', { bubbles: true }));
-          status.textContent = 'Disk inserted!';
+          status.textContent = 'Disk loaded into the emulator.';
         } else {
           window.location.hash = urls.directUrl;
           window.location.reload();
         }
       } catch (err) {
-        status.textContent = `Error: ${err.message}`;
+        status.textContent = `Load failed: ${err.message}`;
       }
     }
 
@@ -270,32 +276,31 @@
       const status = document.getElementById('cloudDownloadStatus');
       const urls = getCleanCloudinaryUrl();
       if (!urls) {
-        status.textContent = 'Enter your exact File Code.';
+        status.textContent = 'Enter a valid Cloudinary File Code.';
         return;
       }
 
-      status.textContent = 'Downloading...';
+      status.textContent = 'Downloading from Cloudinary...';
 
       try {
         const response = await fetch(urls.downloadUrl);
         if (!response.ok) {
-          status.textContent = 'File not found. Verify File Code & Type.';
+          status.textContent = 'File not found. Verify the File Code and category.';
           return;
         }
 
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
         const fileName = urls.cleanPath.split('/').pop();
-
         const a = document.createElement('a');
         a.href = blobUrl;
         a.download = fileName;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(blobUrl);
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 
-        status.textContent = 'Download started!';
+        status.textContent = 'Download started.';
       } catch (err) {
         status.textContent = `Download failed: ${err.message}`;
       }
