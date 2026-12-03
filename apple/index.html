@@ -47,59 +47,28 @@
 
   <style>
     #cloudinary-toggle {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 2147483000;
-      border: 0;
-      border-radius: 24px;
-      padding: 12px 16px;
-      color: #fff;
-      background: #0284c7;
-      box-shadow: 0 2px 12px #0008;
-      font: 600 14px sans-serif;
-      cursor: pointer;
+      position: fixed; right: 18px; bottom: 18px; z-index: 2147483000;
+      border: 0; border-radius: 24px; padding: 12px 16px; color: #fff;
+      background: #0284c7; box-shadow: 0 2px 12px #0008;
+      font: 600 14px sans-serif; cursor: pointer;
     }
     #cloudinary-panel {
-      position: fixed;
-      right: 18px;
-      bottom: 72px;
-      z-index: 2147483000;
-      display: none;
-      width: min(360px, calc(100vw - 32px));
-      box-sizing: border-box;
-      padding: 14px;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      color: #f8fafc;
-      background: #0f172a;
-      box-shadow: 0 4px 20px #0009;
-      font: 13px/1.45 sans-serif;
-      text-align: left;
+      position: fixed; right: 18px; bottom: 72px; z-index: 2147483000;
+      display: none; width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
+      padding: 14px; border: 1px solid #475569; border-radius: 10px;
+      color: #f8fafc; background: #0f172a; box-shadow: 0 4px 20px #0009;
+      font: 13px/1.45 sans-serif; text-align: left;
     }
     #cloudinary-panel.open { display: block; }
     #cloudinary-panel h3 { margin: 0 0 10px; color: #38bdf8; font-size: 15px; }
     #cloudinary-panel label { display: block; margin: 9px 0 4px; }
     #cloudinary-panel input, #cloudinary-panel select,
     #cloudinary-panel button.action {
-      box-sizing: border-box;
-      width: 100%;
-      min-height: 36px;
-      margin: 0 0 7px;
-      padding: 7px 9px;
-      border: 1px solid #475569;
-      border-radius: 5px;
-      color: #fff;
-      background: #1e293b;
-      font: inherit;
+      box-sizing: border-box; width: 100%; min-height: 36px; margin: 0 0 7px;
+      padding: 7px 9px; border: 1px solid #475569; border-radius: 5px;
+      color: #fff; background: #1e293b; font: inherit;
     }
-    #cloudinary-panel input[type="file"] { font-size: 12px; }
-    #cloudinary-panel button.action {
-      border: 0;
-      background: #0284c7;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    #cloudinary-panel button.action { border: 0; background: #0284c7; font-weight: 700; cursor: pointer; }
     #cloudinary-panel button.action:hover { background: #0369a1; }
     #cloudinary-panel .hint { margin: 2px 0 9px; color: #cbd5e1; font-size: 11px; }
     #cloudinary-status { min-height: 18px; color: #bae6fd; overflow-wrap: anywhere; }
@@ -113,10 +82,8 @@
   <button id="cloudinary-toggle" type="button" aria-controls="cloudinary-panel" aria-expanded="false">☁ Cloudinary</button>
   <section id="cloudinary-panel" aria-label="Cloudinary disk save and load">
     <h3>Save to / Load from Cloudinary</h3>
-    <label for="cloud-save-file">Save a disk image to Cloudinary</label>
-    <input id="cloud-save-file" type="file" accept=".dsk,.woz,.po,.2mg,.hdv,.zip,.7z,.gz" />
-    <p class="hint">To save the disk currently in the emulator, first choose “Download Disk...” in the emulator menu, then select that downloaded image here.</p>
-    <button class="action" id="cloud-save-button" type="button">Save selected disk to Cloudinary</button>
+    <button class="action" id="cloud-save-button" type="button">Save current disk directly to Cloudinary</button>
+    <p class="hint">This triggers the emulator’s “Download Disk...” action and uploads its disk image directly; it does not ask you to select a downloaded file.</p>
 
     <label for="cloud-file-code">Cloudinary file code</label>
     <input id="cloud-file-code" type="text" placeholder="e.g. folder/mydisk.dsk" autocomplete="off" />
@@ -142,58 +109,97 @@
     // Cloudinary unsigned upload preset. Configure this preset as unsigned in Cloudinary.
     const CLOUD_NAME = 'peeko171';
     const UPLOAD_PRESET = 'peeko171';
-
     const cloudPanel = document.getElementById('cloudinary-panel');
     const cloudStatus = document.getElementById('cloudinary-status');
     const cloudToggle = document.getElementById('cloudinary-toggle');
+    const originalCreateObjectURL = URL.createObjectURL.bind(URL);
+    const emulatorBlobs = new Map();
+    let cloudSavePending = false;
+    let cloudSaveTimer;
+
+    // Remember blobs created by the emulator's own disk-export action. When a
+    // direct-save is armed, intercept its download anchor and upload that Blob.
+    URL.createObjectURL = function (object) {
+      const objectUrl = originalCreateObjectURL(object);
+      if (object instanceof Blob) emulatorBlobs.set(objectUrl, object);
+      return objectUrl;
+    };
+
+    const originalAnchorClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      const blob = emulatorBlobs.get(this.href);
+      if (cloudSavePending && blob) {
+        cloudSavePending = false;
+        clearTimeout(cloudSaveTimer);
+        const filename = this.download || 'apple-disk.dsk';
+        uploadBlobToCloudinary(blob, filename);
+        return;
+      }
+      return originalAnchorClick.call(this);
+    };
 
     cloudToggle.addEventListener('click', () => {
       const isOpen = cloudPanel.classList.toggle('open');
       cloudToggle.setAttribute('aria-expanded', String(isOpen));
     });
-
-    // Keep emulator keyboard shortcuts from handling keystrokes in this panel.
     cloudPanel.addEventListener('keydown', event => event.stopPropagation());
     cloudPanel.addEventListener('keyup', event => event.stopPropagation());
-
-    document.getElementById('cloud-save-button').addEventListener('click', uploadDiskToCloudinary);
+    document.getElementById('cloud-save-button').addEventListener('click', saveCurrentDiskToCloudinary);
     document.getElementById('cloud-load-button').addEventListener('click', loadDiskFromCloudinary);
 
-    async function uploadDiskToCloudinary() {
-      const file = document.getElementById('cloud-save-file').files[0];
-      if (!file) {
-        cloudStatus.textContent = 'Choose a disk image first. To save the running disk, use the emulator’s Download Disk menu item first.';
+    function findDownloadDiskAction() {
+      const labels = [...document.querySelectorAll('button, [role="menuitem"], [role="button"], a, div, span')];
+      return labels.find(element => {
+        if (element.closest('#cloudinary-panel')) return false;
+        const text = (element.innerText || element.textContent || '').trim().replace(/\s+/g, ' ');
+        if (!/^Download Disk(?:\s*(?:\.\.\.|…))?$/i.test(text)) return false;
+        return ![...element.children].some(child => {
+          const childText = (child.innerText || child.textContent || '').trim().replace(/\s+/g, ' ');
+          return /^Download Disk(?:\s*(?:\.\.\.|…))?$/i.test(childText);
+        });
+      });
+    }
+
+    function saveCurrentDiskToCloudinary() {
+      const action = findDownloadDiskAction();
+      if (!action) {
+        cloudStatus.textContent = 'Open the emulator disk menu first, then try Save again. The “Download Disk...” menu action was not found.';
         return;
       }
+      cloudSavePending = true;
+      cloudStatus.textContent = 'Requesting the current disk image from the emulator...';
+      cloudSaveTimer = window.setTimeout(() => {
+        cloudSavePending = false;
+        cloudStatus.textContent = 'The emulator did not provide a disk download. Open the disk menu and try again.';
+      }, 15000);
+      action.click();
+    }
 
+    async function uploadBlobToCloudinary(blob, filename) {
       const formData = new FormData();
-      formData.append('file', file);
+      const diskFile = new File([blob], filename, { type: 'application/octet-stream' });
+      formData.append('file', diskFile, filename);
       formData.append('upload_preset', UPLOAD_PRESET);
-      cloudStatus.textContent = 'Uploading disk to Cloudinary...';
-
+      cloudStatus.textContent = `Uploading ${filename} directly to Cloudinary...`;
       try {
         const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
-          method: 'POST',
-          body: formData
+          method: 'POST', body: formData
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error?.message || `Upload failed (${response.status}).`);
-
         const code = data.format ? `${data.public_id}.${data.format}` : data.public_id;
         document.getElementById('cloud-file-code').value = code;
         document.getElementById('cloud-resource-type').value = data.resource_type || 'raw';
-        cloudStatus.textContent = `Saved. File code: ${code} (category: ${data.resource_type || 'raw'}). Keep this code to load it later.`;
+        cloudStatus.textContent = `Saved directly to Cloudinary. File code: ${code}`;
       } catch (error) {
-        cloudStatus.textContent = `Upload failed: ${error.message}`;
+        cloudStatus.textContent = `Cloudinary upload failed: ${error.message}`;
       }
     }
 
     function getCloudFileUrl() {
       const rawCode = document.getElementById('cloud-file-code').value.trim();
       if (!rawCode || rawCode.includes('..') || rawCode.startsWith('/') ||
-          rawCode.includes('://') || rawCode.includes('\\') || /[?#]/.test(rawCode)) {
-        return null;
-      }
+          rawCode.includes('://') || rawCode.includes('\\') || /[?#]/.test(rawCode)) return null;
       const encodedCode = rawCode.split('/').map(encodeURIComponent).join('/');
       const resourceType = document.getElementById('cloud-resource-type').value;
       return `https://res.cloudinary.com/${CLOUD_NAME}/${resourceType}/upload/${encodedCode}`;
@@ -205,28 +211,17 @@
         cloudStatus.textContent = 'Enter a valid Cloudinary file code.';
         return;
       }
-
       const drive = document.getElementById('cloud-drive').value;
       const current = new URL(window.location.href);
       current.hash = '';
       current.searchParams.delete('s6d2');
       current.searchParams.delete('s7d1');
       current.searchParams.delete('s7d2');
-
-      // Apple2TS accepts disk URLs in its startup hash/query parameters. Navigating
-      // through the app URL lets its own disk loader mount the image automatically.
-      if (drive === 'd1') {
-        current.hash = fileUrl;
-      } else if (drive === 'd2') {
-        current.searchParams.set('s6d2', fileUrl);
-      } else if (drive === 'd2_hash') {
-        current.hash = `,${fileUrl}`;
-      } else if (drive === 'hd1') {
-        current.searchParams.set('s7d1', fileUrl);
-      } else if (drive === 'hd2') {
-        current.searchParams.set('s7d2', fileUrl);
-      }
-
+      if (drive === 'd1') current.hash = fileUrl;
+      else if (drive === 'd2') current.searchParams.set('s6d2', fileUrl);
+      else if (drive === 'd2_hash') current.hash = `,${fileUrl}`;
+      else if (drive === 'hd1') current.searchParams.set('s7d1', fileUrl);
+      else if (drive === 'hd2') current.searchParams.set('s7d2', fileUrl);
       cloudStatus.textContent = 'Opening the disk in the emulator...';
       window.location.assign(current.toString());
     }
