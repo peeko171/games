@@ -47,13 +47,13 @@
 
   <style>
     #cloudinary-toggle {
-      position: fixed; right: 18px; bottom: 18px; z-index: 2147483000;
+      position: fixed; right: 18px; top: 18px; z-index: 2147483000;
       border: 0; border-radius: 24px; padding: 12px 16px; color: #fff;
       background: #0284c7; box-shadow: 0 2px 12px #0008;
       font: 600 14px sans-serif; cursor: pointer;
     }
     #cloudinary-panel {
-      position: fixed; right: 18px; bottom: 72px; z-index: 2147483000;
+      position: fixed; right: 18px; top: 72px; z-index: 2147483000;
       display: none; width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
       padding: 14px; border: 1px solid #475569; border-radius: 10px;
       color: #f8fafc; background: #0f172a; box-shadow: 0 4px 20px #0009;
@@ -219,11 +219,7 @@
       else if (drive === 'd2_hash') target.hash = `,${fileUrl}`;
       else if (drive === 'hd1') target.searchParams.set('s7d1', fileUrl);
       else if (drive === 'hd2') target.searchParams.set('s7d2', fileUrl);
-
-      // Hash-only navigation does not reload the emulator. Change a harmless
-      // query value as well so every drive choice causes a full page navigation.
-      target.searchParams.set('_cloudReload', String(Date.now()));
-      cloudStatus.textContent = 'Reloading the emulator and loading the disk...';
+      cloudStatus.textContent = 'Opening the disk in the emulator...';
       window.location.assign(target.toString());
     }
   </script>
