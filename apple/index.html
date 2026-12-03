@@ -117,8 +117,6 @@
     let cloudSavePending = false;
     let cloudSaveTimer;
 
-    // Remember blobs created by the emulator's own disk-export action. When a
-    // direct-save is armed, intercept its download anchor and upload that Blob.
     URL.createObjectURL = function (object) {
       const objectUrl = originalCreateObjectURL(object);
       if (object instanceof Blob) emulatorBlobs.set(objectUrl, object);
@@ -131,8 +129,7 @@
       if (cloudSavePending && blob) {
         cloudSavePending = false;
         clearTimeout(cloudSaveTimer);
-        const filename = this.download || 'apple-disk.dsk';
-        uploadBlobToCloudinary(blob, filename);
+        uploadBlobToCloudinary(blob, this.download || 'apple-disk.dsk');
         return;
       }
       return originalAnchorClick.call(this);
@@ -212,18 +209,22 @@
         return;
       }
       const drive = document.getElementById('cloud-drive').value;
-      const current = new URL(window.location.href);
-      current.hash = '';
-      current.searchParams.delete('s6d2');
-      current.searchParams.delete('s7d1');
-      current.searchParams.delete('s7d2');
-      if (drive === 'd1') current.hash = fileUrl;
-      else if (drive === 'd2') current.searchParams.set('s6d2', fileUrl);
-      else if (drive === 'd2_hash') current.hash = `,${fileUrl}`;
-      else if (drive === 'hd1') current.searchParams.set('s7d1', fileUrl);
-      else if (drive === 'hd2') current.searchParams.set('s7d2', fileUrl);
-      cloudStatus.textContent = 'Opening the disk in the emulator...';
-      window.location.assign(current.toString());
+      const target = new URL(window.location.href);
+      target.hash = '';
+      target.searchParams.delete('s6d2');
+      target.searchParams.delete('s7d1');
+      target.searchParams.delete('s7d2');
+      if (drive === 'd1') target.hash = fileUrl;
+      else if (drive === 'd2') target.searchParams.set('s6d2', fileUrl);
+      else if (drive === 'd2_hash') target.hash = `,${fileUrl}`;
+      else if (drive === 'hd1') target.searchParams.set('s7d1', fileUrl);
+      else if (drive === 'hd2') target.searchParams.set('s7d2', fileUrl);
+
+      // Hash-only navigation does not reload the emulator. Change a harmless
+      // query value as well so every drive choice causes a full page navigation.
+      target.searchParams.set('_cloudReload', String(Date.now()));
+      cloudStatus.textContent = 'Reloading the emulator and loading the disk...';
+      window.location.assign(target.toString());
     }
   </script>
 </body>
