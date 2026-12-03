@@ -72,6 +72,48 @@
     #cloudinary-panel button.action:hover { background: #0369a1; }
     #cloudinary-panel .hint { margin: 2px 0 9px; color: #cbd5e1; font-size: 11px; }
     #cloudinary-status { min-height: 18px; color: #bae6fd; overflow-wrap: anywhere; }
+    #load-confirm-overlay[hidden] { display: none; }
+    #load-confirm-overlay {
+      position: fixed; inset: 0; z-index: 2147483640; display: grid; place-items: center;
+      padding: 20px; box-sizing: border-box; background: rgba(2, 6, 23, .76);
+      backdrop-filter: blur(7px); font: 14px/1.5 system-ui, sans-serif;
+      animation: load-overlay-in .18s ease-out;
+    }
+    #load-confirm-card {
+      width: min(360px, 100%); box-sizing: border-box; padding: 25px;
+      border: 1px solid rgba(56, 189, 248, .55); border-radius: 18px;
+      color: #f8fafc; text-align: center;
+      background: linear-gradient(145deg, #172554, #0f172a 68%);
+      box-shadow: 0 0 0 1px rgba(14, 165, 233, .12), 0 20px 70px #000b, 0 0 36px #0284c733;
+      animation: load-card-in .22s cubic-bezier(.2,.8,.2,1);
+    }
+    #load-confirm-icon {
+      display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 15px;
+      border: 1px solid #38bdf866; border-radius: 18px; color: #7dd3fc;
+      background: #0c4a6e66; font-size: 30px;
+      box-shadow: inset 0 0 22px #0ea5e922, 0 0 24px #0ea5e922;
+    }
+    #load-confirm-card h2 { margin: 0 0 6px; color: #e0f2fe; font-size: 21px; }
+    #load-confirm-card p { margin: 0 0 22px; color: #bae6fd; font-size: 16px; }
+    #load-confirm-actions { display: flex; gap: 10px; }
+    #load-confirm-actions button {
+      flex: 1; min-height: 42px; border: 1px solid #475569; border-radius: 9px;
+      color: #e2e8f0; background: #1e293b; font: 600 14px system-ui, sans-serif;
+      cursor: pointer; transition: transform .15s, background .15s, box-shadow .15s;
+    }
+    #load-confirm-actions button:hover { transform: translateY(-1px); background: #334155; }
+    #load-confirm-actions #load-confirm-yes {
+      border-color: #0284c7; color: white; background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 4px 16px #0284c755;
+    }
+    #load-confirm-actions #load-confirm-yes:hover { background: linear-gradient(135deg, #0369a1, #1d4ed8); }
+    #load-confirm-actions button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    @keyframes load-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes load-card-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      #load-confirm-overlay, #load-confirm-card { animation: none; }
+      #load-confirm-actions button { transition: none; }
+    }
   </style>
 </head>
 
@@ -105,6 +147,18 @@
     <div id="cloudinary-status" role="status" aria-live="polite"></div>
   </section>
 
+  <div id="load-confirm-overlay" hidden>
+    <section id="load-confirm-card" role="dialog" aria-modal="true" aria-labelledby="load-confirm-title" aria-describedby="load-confirm-message" tabindex="-1">
+      <div id="load-confirm-icon" aria-hidden="true">⤓</div>
+      <h2 id="load-confirm-title">Load disk?</h2>
+      <p id="load-confirm-message">load?</p>
+      <div id="load-confirm-actions">
+        <button id="load-confirm-no" type="button">Cancel</button>
+        <button id="load-confirm-yes" type="button">Load disk</button>
+      </div>
+    </section>
+  </div>
+
   <script>
     // Cloudinary unsigned upload preset. Configure this preset as unsigned in Cloudinary.
     const CLOUD_NAME = 'peeko171';
@@ -112,6 +166,8 @@
     const cloudPanel = document.getElementById('cloudinary-panel');
     const cloudStatus = document.getElementById('cloudinary-status');
     const cloudToggle = document.getElementById('cloudinary-toggle');
+    const loadConfirmOverlay = document.getElementById('load-confirm-overlay');
+    let resolveLoadConfirmation;
     const originalCreateObjectURL = URL.createObjectURL.bind(URL);
     const emulatorBlobs = new Map();
     let cloudSavePending = false;
@@ -143,6 +199,43 @@
     cloudPanel.addEventListener('keyup', event => event.stopPropagation());
     document.getElementById('cloud-save-button').addEventListener('click', saveCurrentDiskToCloudinary);
     document.getElementById('cloud-load-button').addEventListener('click', loadDiskFromCloudinary);
+    document.getElementById('load-confirm-yes').addEventListener('click', () => finishLoadConfirmation(true));
+    document.getElementById('load-confirm-no').addEventListener('click', () => finishLoadConfirmation(false));
+    loadConfirmOverlay.addEventListener('click', event => {
+      if (event.target === loadConfirmOverlay) finishLoadConfirmation(false);
+    });
+    loadConfirmOverlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finishLoadConfirmation(false);
+      }
+      if (event.key === 'Tab') {
+        const buttons = [...loadConfirmOverlay.querySelectorAll('button')];
+        if (event.shiftKey && document.activeElement === buttons[0]) {
+          event.preventDefault();
+          buttons[buttons.length - 1].focus();
+        } else if (!event.shiftKey && document.activeElement === buttons[buttons.length - 1]) {
+          event.preventDefault();
+          buttons[0].focus();
+        }
+      }
+    });
+
+    function showLoadConfirmation() {
+      return new Promise(resolve => {
+        resolveLoadConfirmation = resolve;
+        loadConfirmOverlay.hidden = false;
+        document.getElementById('load-confirm-yes').focus();
+      });
+    }
+
+    function finishLoadConfirmation(confirmed) {
+      if (!resolveLoadConfirmation) return;
+      loadConfirmOverlay.hidden = true;
+      const resolve = resolveLoadConfirmation;
+      resolveLoadConfirmation = null;
+      resolve(confirmed);
+    }
 
     function findDownloadDiskAction() {
       const labels = [...document.querySelectorAll('button, [role="menuitem"], [role="button"], a, div, span')];
@@ -222,7 +315,7 @@
         return;
       }
 
-      if (!window.confirm('load?')) {
+      if (!await showLoadConfirmation()) {
         cloudStatus.textContent = 'Load cancelled.';
         return;
       }
