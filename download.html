@@ -220,11 +220,15 @@
       openStatus.textContent = "Checking for your file...";
 
       try {
-        const response = await fetch(fileUrl, { method: "HEAD" });
+        const response = await fetch(fileUrl);
+
+        if (response.body) {
+          await response.body.cancel();
+        }
 
         if (!response.ok) {
           openStatus.textContent =
-            "File not found or not publicly accessible. Check the name and category.";
+            `File check failed (${response.status}). Check the file name and category.`;
           return;
         }
 
@@ -245,7 +249,7 @@
         window.location.href = targetUrl;
       } catch (error) {
         openStatus.textContent =
-          "Could not check the file. The browser may be blocking the request, or the file may be inaccessible.";
+          "The browser could not check the file. Cloudinary may be blocking cross-origin requests.";
       }
     }
   </script>
