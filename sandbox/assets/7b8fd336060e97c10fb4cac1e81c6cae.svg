@@ -1,0 +1,27 @@
+<svg width="20" height="20" viewBox="0 0 20 20" version="1.1" id="svg1" xmlns="http://www.w3.org/2000/svg">
+  
+    
+    
+  
+  <defs id="defs1">
+    
+  </defs>
+  <g id="layer1">
+    <circle style="fill:none;stroke:#ffffff;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" id="path1" cx="10" cy="10" r="7"></circle>
+    <path style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="M 10,14 V 10" id="path2"></path>
+    <circle style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" id="path3" cx="10" cy="7" r="1"></circle>
+  </g>
+  <metadata id="metadata24">
+    
+      
+        2025
+        
+          
+            awesome-llama
+          
+        
+        source: procedural sandbox
+      
+    
+  </metadata>
+</svg>

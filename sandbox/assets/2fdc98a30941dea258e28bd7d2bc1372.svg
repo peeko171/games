@@ -1,0 +1,31 @@
+<svg width="20" height="20" viewBox="0 0 20 20" version="1.1" id="svg1" xmlns="http://www.w3.org/2000/svg">
+  
+    
+    
+  
+  <defs id="defs1">
+    
+  </defs>
+  <g id="layer1">
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:0.5" d="m 10,10 5.629165,3.25" id="path12-5-1"></path>
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:0.5" d="M 10,10 4.3708349,13.25" id="path12-5-14"></path>
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:0.5" d="M 10,10 V 3.5" id="path12-5"></path>
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" id="path11" d="m 10,3 6.062178,3.5000002 0,6.9999998 -6.0621782,3.5 -6.0621777,-3.5 2e-7,-7.0000002 z"></path>
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="M 4.3708349,6.75 10,10" id="path12-1"></path>
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="M 15.629165,6.75 10,10" id="path12-6"></path>
+    <path style="fill:none;stroke:#ffffff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="M 10,16.5 V 10" id="path12"></path>
+  </g>
+  <metadata id="metadata24">
+    
+      
+        2025
+        
+          
+            awesome-llama
+          
+        
+        source: procedural sandbox
+      
+    
+  </metadata>
+</svg>

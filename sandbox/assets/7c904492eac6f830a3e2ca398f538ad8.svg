@@ -1,0 +1,41 @@
+<svg width="20" height="20" viewBox="0 0 20 20" version="1.1" id="svg1" xmlns="http://www.w3.org/2000/svg">
+  
+    
+    
+  
+  <defs id="defs1">
+    
+  </defs>
+  <g id="layer1">
+    <path id="path6" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="M 10 5 A 5 5 0 0 0 5 10 A 5 5 0 0 0 10 15 A 5 5 0 0 0 15 10 A 5 5 0 0 0 10 5 z M 10 7 A 3 3 0 0 1 13 10 A 3 3 0 0 1 10 13 A 3 3 0 0 1 7 10 A 3 3 0 0 1 10 7 z"></path>
+    <g id="g16">
+      <path id="path8" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,3 v 1.5 l -0.5,2 H 10 11.5 L 11,4.5 V 3 h -1 z"></path>
+      <path id="path8-7" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,17 v -1.5 l -0.5,-2 h 1.5 1.5 l -0.5,2 V 17 h -1 z"></path>
+    </g>
+    <g id="g16-2" transform="rotate(-90,10,10)">
+      <path id="path8-76" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,3 v 1.5 l -0.5,2 H 10 11.5 L 11,4.5 V 3 h -1 z"></path>
+      <path id="path8-7-1" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,17 v -1.5 l -0.5,-2 h 1.5 1.5 l -0.5,2 V 17 h -1 z"></path>
+    </g>
+    <g id="g16-22" transform="rotate(-45,10,10)">
+      <path id="path8-1" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,3 v 1.5 l -0.5,2 H 10 11.5 L 11,4.5 V 3 h -1 z"></path>
+      <path id="path8-7-6" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,17 v -1.5 l -0.5,-2 h 1.5 1.5 l -0.5,2 V 17 h -1 z"></path>
+    </g>
+    <g id="g16-2-8" transform="rotate(-135,10,10)">
+      <path id="path8-76-5" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,3 v 1.5 l -0.5,2 H 10 11.5 L 11,4.5 V 3 h -1 z"></path>
+      <path id="path8-7-1-7" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" d="m 9,17 v -1.5 l -0.5,-2 h 1.5 1.5 l -0.5,2 V 17 h -1 z"></path>
+    </g>
+  </g>
+  <metadata id="metadata24">
+    
+      
+        2025
+        
+          
+            awesome-llama
+          
+        
+        source: procedural sandbox
+      
+    
+  </metadata>
+</svg>

@@ -1,0 +1,30 @@
+<svg width="20" height="20" viewBox="0 0 20 20" version="1.1" id="svg1" xmlns="http://www.w3.org/2000/svg">
+  
+    
+    
+  
+  <defs id="defs1">
+    
+    
+    
+    
+  </defs>
+  <g id="layer1">
+    <path id="path1" style="fill:none;fill-opacity:0.21;stroke:#ffffff;stroke-width:2;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1" d="M 7 4 A 3 3 0 0 0 4 7 L 4 16 L 13 16 A 3 3 0 0 0 16 13 L 16 4 L 7 4 z"></path>
+    <rect style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.66667;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1" id="rect2" width="5" height="5" x="10" y="10"></rect>
+    <rect style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.66667;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1" id="rect2-5" width="5" height="5" x="5" y="5"></rect>
+  </g>
+  <metadata id="metadata24">
+    
+      
+        2025
+        
+          
+            awesome-llama
+          
+        
+        source: procedural sandbox
+      
+    
+  </metadata>
+</svg>
